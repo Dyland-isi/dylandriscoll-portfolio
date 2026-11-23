@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="Placeholder image">
+  <!-- PLACEHOLDER ASSET - generated locally. Replace with a real image of the same name or
+       point the entry in js/data.js at your own file. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#151f1d"/>
+      <stop offset="1" stop-color="#2c4340"/>
+    </linearGradient>
+    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#g)"/>
+  <rect width="1600" height="1000" fill="url(#v)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="1">
+    <rect x="60" y="60" width="1480" height="880"/>
+    <line x1="60" y1="60" x2="1540" y2="940"/>
+    <line x1="1540" y1="60" x2="60" y2="940"/>
+  </g>
+  <text x="50%" y="492" text-anchor="middle" font-family="ui-monospace, Menlo, monospace"
+        font-size="38" letter-spacing="8.4" fill="#ffffff" fill-opacity=".40">PLACEHOLDER</text>
+  <text x="50%" y="557" text-anchor="middle" font-family="ui-monospace, Menlo, monospace"
+        font-size="24" letter-spacing="5.3" fill="#ffffff" fill-opacity=".22">SIGNAL-WEB 01</text>
+</svg>

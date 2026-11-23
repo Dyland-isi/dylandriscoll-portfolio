@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200" role="img" aria-label="Placeholder image">
+  <!-- PLACEHOLDER ASSET - generated locally. Replace with a real image of the same name or
+       point the entry in js/data.js at your own file. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1115"/>
+      <stop offset="1" stop-color="#272c34"/>
+    </linearGradient>
+    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#g)"/>
+  <rect width="900" height="1200" fill="url(#v)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="1">
+    <rect x="54" y="54" width="792" height="1092"/>
+    <line x1="54" y1="54" x2="846" y2="1146"/>
+    <line x1="846" y1="54" x2="54" y2="1146"/>
+  </g>
+  <text x="50%" y="593" text-anchor="middle" font-family="ui-monospace, Menlo, monospace"
+        font-size="34" letter-spacing="7.5" fill="#ffffff" fill-opacity=".40">PLACEHOLDER</text>
+  <text x="50%" y="651" text-anchor="middle" font-family="ui-monospace, Menlo, monospace"
+        font-size="21" letter-spacing="4.8" fill="#ffffff" fill-opacity=".22">NORTHBOUND-SYSTEM</text>
+</svg>

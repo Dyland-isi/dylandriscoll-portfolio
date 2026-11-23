@@ -1,0 +1,576 @@
+/* ==================================================================
+   main.js — rendering + the horizontal gallery motion engine.
+   No framework, no build step. Loaded after js/data.js.
+   ================================================================== */
+(function () {
+  'use strict';
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mobileQuery = window.matchMedia('(max-width: 768px)');
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  function byId(id) {
+    for (var i = 0; i < PROJECTS.length; i++) {
+      if (PROJECTS[i].id === id) return PROJECTS[i];
+    }
+    return null;
+  }
+
+  /* ================================================================
+     GALLERY (index.html)
+  ================================================================ */
+  function initGallery() {
+    var viewport = document.getElementById('viewport');
+    var track = document.getElementById('track');
+    var counter = document.getElementById('counter');
+    var thumb = document.getElementById('railThumb');
+    var filtersEl = document.getElementById('filters');
+    var emptyEl = document.getElementById('galleryEmpty');
+    var live = document.getElementById('liveRegion');
+
+    var filter = new URLSearchParams(location.search).get('d') || 'all';
+    if (!DISCIPLINES[filter]) filter = 'all';
+
+    var items = [];      // { node, frame, center, width }
+    var list = [];       // filtered projects
+    var offset = 0;      // current translate (px, positive = moved left)
+    var target = 0;
+    var minOffset = 0;
+    var maxOffset = 0;
+    var active = -1;
+    var raf = null;
+    var dragging = false;
+    var dragged = false;
+    var dragStartX = 0;
+    var dragStartTarget = 0;
+    var targetIndex = null;  // set when snapping to a specific item (keys, focus)
+
+    /* ---------- filters ---------- */
+    Object.keys(DISCIPLINES).forEach(function (key) {
+      var b = el('button', null, DISCIPLINES[key]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(key === filter));
+      b.addEventListener('click', function () {
+        if (filter === key) return;
+        filter = key;
+        var url = key === 'all' ? location.pathname : location.pathname + '?d=' + key;
+        history.replaceState(null, '', url);
+        Array.prototype.forEach.call(filtersEl.children, function (c, i) {
+          c.setAttribute('aria-pressed', String(Object.keys(DISCIPLINES)[i] === key));
+        });
+        build();
+      });
+      filtersEl.appendChild(b);
+    });
+
+    /* ---------- build the row ---------- */
+    function build() {
+      track.innerHTML = '';
+      items = [];
+      list = PROJECTS.filter(function (p) {
+        return filter === 'all' || p.discipline === filter;
+      });
+
+      emptyEl.classList.toggle('is-shown', list.length === 0);
+
+      list.forEach(function (p, i) {
+        var a = el('a', 'item');
+        a.href = 'project.html?id=' + encodeURIComponent(p.id);
+        a.setAttribute('role', 'listitem');
+        a.setAttribute('aria-label', p.title + ' — ' + p.subtitle);
+
+        var frame = el('div', 'item__frame');
+        var img = el('img');
+        img.src = p.cover;
+        img.alt = p.title + ' — placeholder cover image';
+        // Covers are eager: the row's geometry depends on their decoded width,
+        // and a lazy image has no width until it scrolls in, which would make
+        // the whole measurement wrong.
+        img.loading = 'eager';
+        img.decoding = 'async';
+        img.draggable = false;
+        frame.appendChild(img);
+
+        var cap = el('div', 'item__caption');
+        cap.appendChild(el('p', 'item__title', p.title));
+        cap.appendChild(el('p', 'item__sub', p.subtitle + ' · ' + p.year));
+
+        a.appendChild(frame);
+        a.appendChild(cap);
+
+        a.addEventListener('click', function (e) {
+          if (dragged) { e.preventDefault(); }
+        });
+
+        track.appendChild(a);
+        items.push({ node: a, frame: frame, center: 0, width: 0, revealed: false });
+      });
+
+      offset = 0;
+      target = 0;
+      active = -1;
+      targetIndex = items.length ? 0 : null;
+      measure();
+      // start centred on the first item, and stay there as covers decode
+      if (items.length) offset = target = minOffset;
+      update(true);
+      // reveal whatever is already near the viewport, staggered
+      items.forEach(function (it, i) {
+        setTimeout(function () { reveal(i); }, 90 * i);
+      });
+    }
+
+    function reveal(i) {
+      var it = items[i];
+      if (!it || it.revealed) return;
+      if (!mobileQuery.matches && !reduceMotion.matches) {
+        var vw = viewport.clientWidth;
+        if (Math.abs(it.center - offset - vw / 2) > vw * 1.15) return;
+      }
+      it.revealed = true;
+      it.node.classList.add('is-revealed');
+    }
+
+    /* ---------- measurement ---------- */
+    function measure() {
+      var vw = viewport.clientWidth;
+      items.forEach(function (it) {
+        it.width = it.node.offsetWidth;
+        it.center = it.node.offsetLeft + it.width / 2;
+      });
+      if (!items.length) { minOffset = maxOffset = 0; return; }
+      minOffset = items[0].center - vw / 2;
+      maxOffset = items[items.length - 1].center - vw / 2;
+      if (maxOffset < minOffset) maxOffset = minOffset;
+      target = clamp(target, minOffset, maxOffset);
+      offset = clamp(offset, minOffset, maxOffset);
+    }
+
+    /* ---------- per-frame visual update ---------- */
+    function update(snap) {
+      var vw = viewport.clientWidth;
+      if (!items.length) {
+        track.style.transform = 'translate3d(0,0,0)';
+        counter.textContent = '00/00';
+        return;
+      }
+
+      // In the stacked (mobile) and reduced-motion layouts there is no falloff
+      // and no transform — CSS owns the layout entirely.
+      var plain = mobileQuery.matches || reduceMotion.matches;
+
+      if (!plain) track.style.transform = 'translate3d(' + (-offset).toFixed(2) + 'px,0,0)';
+
+      var best = 0;
+      var bestD = Infinity;
+      var falloff = vw * 0.6;
+      // What counts as "the middle" depends on the layout in force: the eased
+      // offset normally, the native scroll position under reduced motion, and
+      // nothing at all in the stacked mobile layout.
+      var base;
+      if (mobileQuery.matches) base = 0;
+      else if (reduceMotion.matches) base = viewport.scrollLeft;
+      else base = offset;
+
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var d = Math.abs(it.center - base - vw / 2);
+        if (d < bestD) { bestD = d; best = i; }
+
+        if (plain) {
+          it.node.style.opacity = '';
+          it.node.style.transform = '';
+          continue;
+        }
+
+        var n = Math.min(1, d / falloff);
+        var eased = n * n * (3 - 2 * n); // smoothstep
+        var scale = 1 - 0.16 * eased;
+        var op = 1 - 0.68 * eased;
+
+        // falloff opacity lives on .item; the first-appearance fade lives on
+        // .item__frame, so the two compose instead of overwriting each other.
+        it.node.style.opacity = op.toFixed(3);
+        it.node.style.transform =
+          'translate3d(0,' + getOffsetY(it.node) + ',0) scale(' + scale.toFixed(4) + ')';
+
+        if (!it.revealed && d < vw * 1.15) reveal(i);
+      }
+
+      if (best !== active) {
+        active = best;
+        items.forEach(function (it, i) {
+          it.node.classList.toggle('is-active', i === best);
+        });
+        counter.textContent = pad(best + 1) + '/' + pad(items.length);
+        if (live) live.textContent = list[best].title + ', ' + (best + 1) + ' of ' + items.length;
+      }
+
+      var progress;
+      if (reduceMotion.matches && !mobileQuery.matches) {
+        var scrollSpan = viewport.scrollWidth - viewport.clientWidth;
+        progress = scrollSpan > 0 ? viewport.scrollLeft / scrollSpan : 0;
+      } else {
+        var span = maxOffset - minOffset;
+        progress = span > 0 ? (offset - minOffset) / span : 0;
+      }
+      var railW = thumb.parentNode.clientWidth;
+      var thumbW = thumb.offsetWidth;
+      thumb.style.transform = 'translateX(' + (progress * (railW - thumbW)).toFixed(2) + 'px)';
+
+      if (snap) { /* nothing extra */ }
+    }
+
+    // read the CSS-declared --offset-y (a vh value) once per node
+    var offsetYCache = new WeakMap();
+    function getOffsetY(node) {
+      if (offsetYCache.has(node)) return offsetYCache.get(node);
+      var v = getComputedStyle(node).getPropertyValue('--offset-y').trim() || '0px';
+      offsetYCache.set(node, v);
+      return v;
+    }
+
+    /* ---------- rAF loop with inertial lerp ---------- */
+    function tick() {
+      var diff = target - offset;
+      if (Math.abs(diff) < 0.08) {
+        offset = target;
+        update();
+        raf = null;
+        return;
+      }
+      offset += diff * 0.085;
+      update();
+      raf = requestAnimationFrame(tick);
+    }
+
+    function kick() {
+      if (raf == null) raf = requestAnimationFrame(tick);
+    }
+
+    function setTarget(v) {
+      target = clamp(v, minOffset, maxOffset);
+      kick();
+    }
+
+    function goTo(index) {
+      if (!items.length) return;
+      targetIndex = clamp(index, 0, items.length - 1);
+      setTarget(items[targetIndex].center - viewport.clientWidth / 2);
+    }
+
+    // Re-aim at whatever we were heading for. Called after a re-measure so a
+    // late-decoding image can't leave the row off-centre.
+    function retarget() {
+      if (targetIndex != null && items[targetIndex]) {
+        target = clamp(items[targetIndex].center - viewport.clientWidth / 2, minOffset, maxOffset);
+        kick();
+      }
+    }
+
+    /* ---------- input: wheel / trackpad ---------- */
+    viewport.addEventListener('wheel', function (e) {
+      if (mobileQuery.matches || reduceMotion.matches) return;
+      // vertical wheel drives horizontal movement; honour real horizontal input too
+      var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta) return;
+      e.preventDefault();
+      targetIndex = null;
+      setTarget(target + delta * 1.05);
+    }, { passive: false });
+
+    /* ---------- input: drag / touch swipe ---------- */
+    viewport.addEventListener('pointerdown', function (e) {
+      if (mobileQuery.matches || reduceMotion.matches) return;
+      if (e.button != null && e.button !== 0) return;
+      dragging = true;
+      dragged = false;
+      dragStartX = e.clientX;
+      dragStartTarget = target;
+      viewport.classList.add('is-dragging');
+      // NB: pointer capture is taken only once a real drag starts. Capturing on
+      // pointerdown would retarget the subsequent click at the viewport, and the
+      // item's <a> would never be followed.
+    });
+
+    viewport.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - dragStartX;
+      if (!dragged && Math.abs(dx) > 4) {
+        dragged = true;
+        try { viewport.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      }
+      if (!dragged) return;
+      targetIndex = null;
+      setTarget(dragStartTarget - dx * 1.35);
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      viewport.classList.remove('is-dragging');
+      try {
+        if (viewport.hasPointerCapture && viewport.hasPointerCapture(e.pointerId)) {
+          viewport.releasePointerCapture(e.pointerId);
+        }
+      } catch (err) { /* ignore */ }
+      // let the click handler see the drag, then clear it
+      setTimeout(function () { dragged = false; }, 0);
+    }
+
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+
+    /* ---------- input: keyboard ---------- */
+    document.addEventListener('keydown', function (e) {
+      if (mobileQuery.matches || reduceMotion.matches) return;
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      var from = targetIndex == null ? active : targetIndex;
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(from + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(from - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+      else if (e.key === 'End') { e.preventDefault(); goTo(items.length - 1); }
+    });
+
+    /* keyboard focus should bring an item into view */
+    track.addEventListener('focusin', function (e) {
+      if (mobileQuery.matches || reduceMotion.matches) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].node === e.target) { goTo(i); break; }
+      }
+    });
+
+    /* ---------- reduced motion: native scrolling ---------- */
+    viewport.addEventListener('scroll', function () {
+      if (!reduceMotion.matches || mobileQuery.matches) return;
+      // update() reads viewport.scrollLeft itself in this mode.
+      update();
+    });
+
+    /* ---------- resize ---------- */
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        offsetYCache = new WeakMap();
+        measure();
+        retarget();
+        update(true);
+      }, 120);
+    });
+
+    /* images change layout width once decoded — re-measure then */
+    track.addEventListener('load', function () {
+      measure();
+      retarget();
+      update(true);
+    }, true);
+
+    build();
+    window.addEventListener('load', function () {
+      measure();
+      retarget();
+      update(true);
+    });
+  }
+
+  /* ================================================================
+     PROJECT DETAIL (project.html)
+  ================================================================ */
+  function initProject() {
+    var root = document.getElementById('project');
+    var id = new URLSearchParams(location.search).get('id');
+    var p = id ? byId(id) : null;
+
+    if (!p) {
+      root.classList.remove('project');
+      root.appendChild(el('p', 'micro', 'Project not found.'));
+      var back = el('a', 'back', '← all projects');
+      back.href = 'index.html';
+      root.appendChild(back);
+      return;
+    }
+
+    document.title = p.title + ' — dylan driscoll';
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute('content', p.title + ' — ' + p.subtitle);
+
+    /* left column */
+    var aside = el('div', 'project__aside');
+    var back = el('a', 'back', '← all projects');
+    back.href = 'index.html';
+    aside.appendChild(back);
+
+    aside.appendChild(el('h1', 'project__title', p.title));
+    aside.appendChild(el('p', 'project__sub', p.subtitle));
+    aside.appendChild(el('p', 'project__desc', p.description));
+
+    if (p.notes && p.notes.length) {
+      var ol = el('ol', 'notes');
+      p.notes.forEach(function (n, i) {
+        var li = el('li', 'note');
+        li.appendChild(el('span', 'note__num', pad(i + 1)));
+        var body = el('div');
+        body.appendChild(el('h2', 'note__title', n.title));
+        body.appendChild(el('p', 'note__body', n.body));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      aside.appendChild(ol);
+    }
+
+    /* centre column */
+    var media = el('div', 'project__media');
+    (p.images || []).forEach(function (src, i) {
+      var fig = el('figure');
+      var img = el('img');
+      img.src = src;
+      img.alt = p.title + ' — placeholder image ' + (i + 1);
+      img.loading = i === 0 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      fig.appendChild(img);
+      media.appendChild(fig);
+    });
+
+    /* right column */
+    var metaCol = el('dl', 'project__meta');
+    [
+      ['role', p.role],
+      ['discipline', DISCIPLINES[p.discipline] || p.discipline],
+      ['year', p.year],
+      ['credits', 'PLACEHOLDER'],
+    ].forEach(function (pair) {
+      var d = el('div', 'meta-pair');
+      d.appendChild(el('dt', null, pair[0]));
+      d.appendChild(el('dd', null, pair[1]));
+      metaCol.appendChild(d);
+    });
+
+    root.appendChild(aside);
+    root.appendChild(media);
+    root.appendChild(metaCol);
+
+    /* prev / next */
+    var idx = PROJECTS.indexOf(p);
+    var prev = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
+    var next = PROJECTS[(idx + 1) % PROJECTS.length];
+    var nav = el('nav', 'project-nav');
+    nav.setAttribute('aria-label', 'Project');
+    var a1 = el('a', null, '← ' + prev.title);
+    a1.href = 'project.html?id=' + encodeURIComponent(prev.id);
+    var a2 = el('a', null, next.title + ' →');
+    a2.href = 'project.html?id=' + encodeURIComponent(next.id);
+    nav.appendChild(a1);
+    nav.appendChild(a2);
+    root.parentNode.appendChild(nav);
+  }
+
+  /* ================================================================
+     ABOUT (about.html)
+  ================================================================ */
+  function initAbout() {
+    var root = document.getElementById('about');
+    var a = SITE.about;
+
+    var portrait = el('div', 'about__portrait');
+    var img = el('img');
+    img.src = a.portrait;
+    img.alt = 'Portrait of Dylan Driscoll — placeholder image';
+    portrait.appendChild(img);
+
+    var col = el('div');
+    col.appendChild(el('h1', 'about__headline', a.headline));
+    col.appendChild(el('p', 'about__intro', a.intro));
+    col.appendChild(el('p', 'about__bio', a.bio));
+    if (a.bio2) col.appendChild(el('p', 'about__bio', a.bio2));
+
+    var meta = el('dl', 'about__meta');
+    a.meta.forEach(function (m) {
+      var d = el('div', 'meta-pair');
+      d.appendChild(el('dt', null, m.label));
+      d.appendChild(el('dd', null, m.value));
+      meta.appendChild(d);
+    });
+    col.appendChild(meta);
+
+    var services = el('section', 'services');
+    services.appendChild(el('h2', 'services__label', 'Services'));
+    var ul = el('ul', 'services__list');
+    a.services.forEach(function (s) { ul.appendChild(el('li', null, s)); });
+    services.appendChild(ul);
+
+    root.appendChild(portrait);
+    root.appendChild(col);
+    root.appendChild(services);
+
+    var note = el('p', 'ph-note',
+      'Placeholder bio, portrait and services — edit SITE.about in js/data.js');
+    root.appendChild(note);
+  }
+
+  /* ================================================================
+     CONTACT (contact.html)
+  ================================================================ */
+  function initContact() {
+    var root = document.getElementById('contact');
+
+    var col = el('div');
+    col.appendChild(el('h1', 'contact__headline', 'Let’s make something quiet.'));
+    col.appendChild(el('p', 'contact__lead',
+      'Available for selected freelance and collaboration work across product, web, fashion and brand. The fastest way to reach me is email.'));
+    var mail = el('a', 'contact__email', SITE.email);
+    mail.href = 'mailto:' + SITE.email;
+    col.appendChild(mail);
+
+    var side = el('div', 'contact__side');
+    var l1 = el('div');
+    l1.appendChild(el('p', 'micro', 'elsewhere'));
+    var ul = el('ul', 'link-list');
+    SITE.socials.forEach(function (s) {
+      var li = el('li');
+      var a = el('a', null, s.label);
+      a.href = s.href;
+      a.rel = 'me noopener';
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    l1.appendChild(ul);
+
+    var l2 = el('div');
+    l2.appendChild(el('p', 'micro', 'based in'));
+    l2.appendChild(el('p', 'micro-lower', SITE.location));
+
+    side.appendChild(l1);
+    side.appendChild(l2);
+
+    root.appendChild(col);
+    root.appendChild(side);
+    root.appendChild(el('p', 'ph-note',
+      'Placeholder email, links and location — edit SITE in js/data.js'));
+  }
+
+  /* ================================================================ */
+  function boot() {
+    if (document.getElementById('viewport')) initGallery();
+    else if (document.getElementById('project')) initProject();
+    else if (document.getElementById('about')) initAbout();
+    else if (document.getElementById('contact')) initContact();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
