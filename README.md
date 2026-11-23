@@ -65,9 +65,13 @@ start and no end.
 Vertical wheel/trackpad input drives the rotation, with drag, arrow keys
 (plus Home/End) and touch. Position is eased toward a target in a rAF loop.
 
-The knobs are the constants at the top of `js/main.js` — `GAP`, `RADIUS_K`
-(rotation strength), `DIM`, `SHRINK`, `ARC_Y` (the vertical arc), `CULL_K`
-and `EASE`.
+The knobs are the constants at the top of `js/main.js`. `RADIUS_K` is the one
+to reach for: it is the cylinder radius as a multiple of viewport height, and
+*lowering* it tightens the curve and rotates items harder. The rest are `GAP`,
+`DIM`, `SHRINK`, `ARC_Y` (the vertical arc), `EASE`, and `FADE_ANGLE` /
+`EDGE_ANGLE`, which set where an item starts dimming and where it has faded
+out. Those two are in radians of turn rather than pixels, so changing
+`RADIUS_K` can't leave an item snapping out while it is still face-on.
 
 Under `prefers-reduced-motion: reduce` the row becomes a plain natively
 scrollable strip with no easing, scaling or dimming. Below 768px it becomes a

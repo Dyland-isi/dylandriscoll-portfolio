@@ -26,12 +26,14 @@
   // Radius keys off viewport HEIGHT, because item widths derive from their
   // vh-based heights. Keying it to width would flatten the rotation on wide
   // screens and exaggerate it on narrow ones.
-  var RADIUS_K = 1.3;  // cylinder radius as a multiple of viewport height
-  var DEPTH_FADE = 0.75; // opacity falloff distance, as a multiple of vw
-  var DIM = 0.48;      // how far the furthest visible item fades
+  var RADIUS_K = 0.95; // cylinder radius as a multiple of viewport height
+  // Fade and cull are measured in radians of turn, not pixels, so that
+  // changing RADIUS_K cannot leave items snapping out while still face-on.
+  var FADE_ANGLE = 0.95; // rad at which an item has dimmed by DIM
+  var EDGE_ANGLE = 1.5;  // rad at which it has faded out completely (~86deg)
+  var DIM = 0.52;      // how far an item at FADE_ANGLE fades
   var SHRINK = 0.17;   // extra scale falloff on top of the perspective
   var ARC_Y = 260;     // radius of the gentle vertical arc, in px
-  var CULL_K = 1.5;    // hide items beyond this multiple of vw from centre
   var EASE = 0.085;    // lerp factor per frame
   // per-item vertical stagger, as a fraction of viewport height (cycles)
   var STAGGER = [-0.04, 0.03, -0.07, 0.05, -0.02, 0.06];
@@ -163,7 +165,8 @@
       if (!it || it.revealed) return;
       if (is3D()) {
         var vw = viewport.clientWidth;
-        if (Math.abs(wrapRel(it.center - offset - vw / 2, loopWidth)) > vw) return;
+        var rel = wrapRel(it.center - offset - vw / 2, loopWidth);
+        if (Math.abs(rel) > EDGE_ANGLE * radius) return;
       }
       it.revealed = true;
       it.node.classList.add('is-revealed');
@@ -213,9 +216,8 @@
 
       var best = 0;
       var bestD = Infinity;
-      var falloff = vw * DEPTH_FADE;
-      var cull = vw * CULL_K;
       var spatial = is3D();
+      var cull = EDGE_ANGLE * radius; // arc length matching the fade-out angle
 
       // In the stacked (mobile) and reduced-motion layouts CSS owns the layout
       // entirely; "the middle" is then read off the native scroll position.
@@ -252,8 +254,15 @@
         // recede instead of merely shrinking.
         var theta = rel / radius;                 // radians
         var deg = theta * 180 / Math.PI;
-        var u = Math.min(1, d / falloff);
+        var at = Math.abs(theta);
+
+        var u = Math.min(1, at / FADE_ANGLE);
         var eased = u * u * (3 - 2 * u);          // smoothstep
+
+        // beyond FADE_ANGLE, ramp the rest of the way to invisible so nothing
+        // ever vanishes abruptly when it turns past edge-on
+        var e = clamp((at - FADE_ANGLE) / (EDGE_ANGLE - FADE_ANGLE), 0, 1);
+        var edge = 1 - e * e * (3 - 2 * e);
 
         var y = it.stagger + ARC_Y * (1 - Math.cos(theta));
         // The item sits at left:0; top:50%, so this shift takes its centre to
@@ -262,7 +271,7 @@
         var dx = vw / 2 - it.width / 2;
         var dy = y - it.height / 2;
 
-        it.node.style.opacity = (1 - DIM * eased).toFixed(3);
+        it.node.style.opacity = ((1 - DIM * eased) * edge).toFixed(3);
         it.node.style.transform =
           'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)' +
           ' translateZ(' + (-radius).toFixed(2) + 'px)' +
@@ -270,7 +279,7 @@
           ' translateZ(' + radius.toFixed(2) + 'px)' +
           ' scale(' + (1 - SHRINK * eased).toFixed(4) + ')';
 
-        if (!it.revealed && d < vw) reveal(i);
+        if (!it.revealed && d < cull) reveal(i);
       }
 
       if (best !== active) {
