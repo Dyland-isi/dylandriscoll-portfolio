@@ -90,7 +90,15 @@
     var targetIndex = null;  // set when snapping to a specific item (keys, focus)
 
     /* ---------- filters ---------- */
-    Object.keys(DISCIPLINES).forEach(function (key) {
+    // only offer disciplines that actually have work in them
+    var used = {};
+    PROJECTS.forEach(function (p) { used[p.discipline] = true; });
+    var filterKeys = Object.keys(DISCIPLINES).filter(function (k) {
+      return k === 'all' || used[k];
+    });
+    if (!DISCIPLINES[filter] || (filter !== 'all' && !used[filter])) filter = 'all';
+
+    filterKeys.forEach(function (key) {
       var b = el('button', null, DISCIPLINES[key]);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(key === filter));
@@ -100,7 +108,7 @@
         var url = key === 'all' ? location.pathname : location.pathname + '?d=' + key;
         history.replaceState(null, '', url);
         Array.prototype.forEach.call(filtersEl.children, function (c, i) {
-          c.setAttribute('aria-pressed', String(Object.keys(DISCIPLINES)[i] === key));
+          c.setAttribute('aria-pressed', String(filterKeys[i] === key));
         });
         build();
       });
@@ -507,6 +515,15 @@
     aside.appendChild(el('p', 'project__sub', p.subtitle));
     aside.appendChild(el('p', 'project__desc', p.description));
 
+    if (p.link && p.link.href) {
+      var ext = /^https?:/i.test(p.link.href);
+      var visit = el('a', 'project__link', p.link.label || p.link.href);
+      visit.href = p.link.href;
+      if (ext) { visit.target = '_blank'; visit.rel = 'noopener noreferrer'; }
+      visit.appendChild(el('span', 'project__link-arrow', ext ? '↗' : '↓'));
+      aside.appendChild(visit);
+    }
+
     if (p.notes && p.notes.length) {
       var ol = el('ol', 'notes');
       p.notes.forEach(function (n, i) {
@@ -540,8 +557,9 @@
       ['role', p.role],
       ['discipline', DISCIPLINES[p.discipline] || p.discipline],
       ['year', p.year],
-      ['credits', 'PLACEHOLDER'],
+      ['credits', p.credits],
     ].forEach(function (pair) {
+      if (!pair[1]) return;
       var d = el('div', 'meta-pair');
       d.appendChild(el('dt', null, pair[0]));
       d.appendChild(el('dd', null, pair[1]));
@@ -605,9 +623,6 @@
     root.appendChild(col);
     root.appendChild(services);
 
-    var note = el('p', 'ph-note',
-      'Placeholder bio, portrait and services — edit SITE.about in js/data.js');
-    root.appendChild(note);
   }
 
   /* ================================================================
@@ -647,8 +662,6 @@
 
     root.appendChild(col);
     root.appendChild(side);
-    root.appendChild(el('p', 'ph-note',
-      'Placeholder email, links and location — edit SITE in js/data.js'));
   }
 
   /* ================================================================ */

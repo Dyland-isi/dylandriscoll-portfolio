@@ -7,40 +7,41 @@
      id          slug used in the URL: project.html?id=<id>  (keep it unique)
      title       large display title
      subtitle    one line under the title, also shown in the gallery caption
-     discipline  one of the DISCIPLINES keys further down — drives the filter row
+     discipline  a key from DISCIPLINES — drives the filter row
      year        string, shown in the right-hand meta column
      role        string, shown in the right-hand meta column
      cover       image used in the horizontal gallery
      images[]    full-bleed images stacked down the project page
      description one short paragraph
-     notes[]     { title, body } — small numbered annotations down the left column
+     notes[]     { title, body } — small numbered annotations down the column
+     link        optional { href, label } — a live site or a file to open
+     credits     optional string for the right-hand meta column
 
-   >>> EVERYTHING SHIPPED HERE IS PLACEHOLDER COPY AND PLACEHOLDER IMAGERY. <<<
-   The images live in assets/placeholders/ and are locally generated SVGs that
-   literally say PLACEHOLDER on them. Replace the files, or repoint the paths.
+   Only disciplines that actually have work in them appear in the filter row,
+   so you can add a new one just by using it on a project.
 ------------------------------------------------------------------ */
 
 const SITE = {
   wordmark: 'dylan driscoll',
-  // PLACEHOLDER — swap for your real details.
-  email: 'hello@example.com',
-  location: 'Placeholder City',
+  // TODO replace with the address you want publicly listed
+  email: 'hello@interfacecardiff.com',
+  location: 'Cardiff, Wales',
   socials: [
+    { label: 'interface', href: 'https://www.interfacecardiff.com' },
+    { label: 'mère', href: 'https://xn--mre-6la.design' },
     { label: 'instagram', href: '#' },
-    { label: 'linkedin', href: '#' },
-    { label: 'are.na', href: '#' },
   ],
   about: {
+    // TODO swap for a real portrait
     portrait: 'assets/placeholders/portrait.svg',
     headline: 'The person\nbehind the work.',
     intro: 'Hi, I’m Dylan.',
-    // PLACEHOLDER bio.
     bio: 'I’m a multidisciplinary designer working across software, fashion, graphic design and brand marketing. Most of my time goes into product and web design — interfaces, design systems and the small motion details that make a screen feel considered. The rest goes into garments, printed matter and campaigns, which keep the digital work honest.',
-    bio2: 'I care about restraint: fewer elements, better proportions, type that behaves. Currently taking on selected freelance and collaboration work.',
+    bio2: 'I run Interface in Cardiff, building the digital systems behind other people’s businesses, and mère, my own garment label. Currently taking on selected freelance and collaboration work.',
     meta: [
-      { label: 'based in', value: 'Placeholder City' },
+      { label: 'based in', value: 'Cardiff, Wales' },
       { label: 'focus', value: 'Software & web design' },
-      { label: 'since', value: '2019' },
+      { label: 'studio', value: 'Interface' },
       { label: 'status', value: 'Open to work' },
     ],
     services: [
@@ -54,6 +55,7 @@ const SITE = {
   },
 };
 
+// label for each discipline key; only the ones in use are shown
 const DISCIPLINES = {
   all: 'all',
   software: 'software & web',
@@ -63,300 +65,124 @@ const DISCIPLINES = {
 };
 
 const PROJECTS = [
-  /* ---------------- software & web design (primary focus) ---------------- */
+  /* ---------------- software & web design ---------------- */
   {
-    id: 'ledger-interface',
-    title: 'Ledger',
-    subtitle: 'Product interface system',
+    id: 'interface',
+    title: 'Interface',
+    subtitle: 'Studio site & identity',
     discipline: 'software',
-    year: '2025',
-    role: 'Product design, front-end',
-    cover: 'assets/placeholders/ledger-interface-cover.svg',
-    images: [
-      'assets/placeholders/ledger-interface-01.svg',
-      'assets/placeholders/ledger-interface-02.svg',
-      'assets/placeholders/ledger-interface-03.svg',
-      'assets/placeholders/ledger-interface-04.svg',
-    ],
+    year: '2026',
+    role: 'Design, build, art direction',
+    credits: 'Interface, Cardiff',
+    cover: 'assets/web/interface-site.jpg',
+    images: ['assets/web/interface-site.jpg'],
+    link: { href: 'https://www.interfacecardiff.com', label: 'interfacecardiff.com' },
     description:
-      'PLACEHOLDER. A finance tool rebuilt around a single dense table. The work was mostly subtraction — one type scale, one accent, and a grid that holds at every breakpoint.',
+      'My own studio. Interface finds the bottleneck in a business and builds the system around it — websites, automation, AI agents and the infrastructure underneath. The site had to argue for that without sounding like every other agency.',
     notes: [
-      { title: 'Structure', body: 'One table, three densities. Every other screen is a drawer over it rather than a new page.' },
-      { title: 'Type', body: 'A single grotesk at five sizes. Numerals tabular throughout so columns never shift.' },
-      { title: 'Motion', body: 'Nothing animates longer than 180ms. Movement signals state, never decoration.' },
+      { title: 'Premise', body: 'The site opens on the problem, not the services: your business already has a system, it just lives across inboxes, spreadsheets and people’s heads.' },
+      { title: 'Motion', body: 'A scroll-driven particle field carries the whole page, resolving as each section comes into view.' },
+      { title: 'Build', body: 'Static, hosted on GitHub Pages — nothing to maintain and nothing to go down.' },
     ],
   },
   {
-    id: 'northbound-system',
-    title: 'Northbound',
-    subtitle: 'Design system & component library',
+    id: 'topwell',
+    title: 'Topwell',
+    subtitle: 'Manufacturing site',
     discipline: 'software',
-    year: '2025',
-    role: 'Systems design',
-    cover: 'assets/placeholders/northbound-system-cover.svg',
-    images: [
-      'assets/placeholders/northbound-system-01.svg',
-      'assets/placeholders/northbound-system-02.svg',
-      'assets/placeholders/northbound-system-03.svg',
-      'assets/placeholders/northbound-system-04.svg',
-    ],
+    year: '2026',
+    role: 'Web design, build',
+    credits: 'Topwell, Guangdong',
+    cover: 'assets/web/topwell-site.jpg',
+    images: ['assets/web/topwell-site.jpg'],
+    link: { href: 'https://www.topwelldenim.com', label: 'topwelldenim.com' },
     description:
-      'PLACEHOLDER. Tokens, components and documentation for a product team of twelve. Shipped as a package the engineers could install rather than a file they had to interpret.',
+      'A clothing manufacturer taking brands from first sample through to bulk production. The job was to make an opaque, intimidating process legible to founders placing their first order.',
     notes: [
-      { title: 'Tokens', body: 'Colour, spacing and type defined once and consumed by both the design files and the code.' },
-      { title: 'Adoption', body: 'Migration done surface by surface, with the old styles kept working until the last screen moved.' },
-      { title: 'Docs', body: 'Each component page leads with the wrong way to use it.' },
+      { title: 'Structure', body: 'The whole site is built around one question — are you sampling, or are you scaling? Two routes, from the first screen.' },
+      { title: 'Trust', body: 'Real sample photography and stated MOQs instead of stock imagery and vague claims.' },
+      { title: 'Reach', body: 'Regional routing so pricing, currency and shipping are right for the visitor before they ask.' },
     ],
   },
   {
-    id: 'atlas-dashboard',
-    title: 'Atlas',
-    subtitle: 'Analytics dashboard',
+    id: 'mere-store',
+    title: 'mère',
+    subtitle: 'Brand & storefront',
     discipline: 'software',
-    year: '2024',
-    role: 'UX, UI, data viz',
-    cover: 'assets/placeholders/atlas-dashboard-cover.svg',
+    year: '2026',
+    role: 'Brand, web design, build',
+    credits: 'mère',
+    cover: 'assets/web/mere-site.jpg',
     images: [
-      'assets/placeholders/atlas-dashboard-01.svg',
-      'assets/placeholders/atlas-dashboard-02.svg',
-      'assets/placeholders/atlas-dashboard-03.svg',
+      'assets/web/mere-site.jpg',
+      'assets/mere/patch.webp',
     ],
+    link: { href: 'https://xn--mre-6la.design', label: 'mère.design' },
     description:
-      'PLACEHOLDER. A reporting surface for operations teams. The hardest part was deciding what not to chart.',
+      'The storefront for my own garment label. Minimal, slow, and deliberately unlike a normal product grid — the entry is a single mark on a turning globe before the collection is shown at all.',
     notes: [
-      { title: 'Hierarchy', body: 'One headline number per card. Everything else is available but quiet.' },
-      { title: 'Colour', body: 'Four series colours, tested at both themes and for colour vision deficiency.' },
-    ],
-  },
-  {
-    id: 'quiet-hours-app',
-    title: 'Quiet Hours',
-    subtitle: 'iOS concept',
-    discipline: 'software',
-    year: '2024',
-    role: 'Concept, UI, prototype',
-    cover: 'assets/placeholders/quiet-hours-app-cover.svg',
-    images: [
-      'assets/placeholders/quiet-hours-app-01.svg',
-      'assets/placeholders/quiet-hours-app-02.svg',
-      'assets/placeholders/quiet-hours-app-03.svg',
-      'assets/placeholders/quiet-hours-app-04.svg',
-    ],
-    description:
-      'PLACEHOLDER. A self-directed study in an app that asks for almost nothing. Three screens, no onboarding, no settings page.',
-    notes: [
-      { title: 'Premise', body: 'If a feature needs explaining in a tooltip, it was cut.' },
-      { title: 'Prototype', body: 'Built as a working front-end rather than a clickable mock, so the timing is real.' },
-    ],
-  },
-  {
-    id: 'field-notes-cms',
-    title: 'Field Notes',
-    subtitle: 'Editorial platform',
-    discipline: 'software',
-    year: '2023',
-    role: 'Design & build',
-    cover: 'assets/placeholders/field-notes-cms-cover.svg',
-    images: [
-      'assets/placeholders/field-notes-cms-01.svg',
-      'assets/placeholders/field-notes-cms-02.svg',
-      'assets/placeholders/field-notes-cms-03.svg',
-    ],
-    description:
-      'PLACEHOLDER. A publishing tool for a small independent magazine. Writers get a blank page; the structure happens behind them.',
-    notes: [
-      { title: 'Editor', body: 'Markdown underneath, typography on top — what you write is what the page looks like.' },
-      { title: 'Performance', body: 'Static output. The whole site is a folder of files.' },
-    ],
-  },
-  {
-    id: 'signal-web',
-    title: 'Signal',
-    subtitle: 'Marketing site & motion',
-    discipline: 'software',
-    year: '2023',
-    role: 'Web design, motion',
-    cover: 'assets/placeholders/signal-web-cover.svg',
-    images: [
-      'assets/placeholders/signal-web-01.svg',
-      'assets/placeholders/signal-web-02.svg',
-      'assets/placeholders/signal-web-03.svg',
-    ],
-    description:
-      'PLACEHOLDER. A one-page site for a developer tool, built around a single scroll-driven sequence.',
-    notes: [
-      { title: 'Scroll', body: 'One continuous sequence rather than stacked sections, so the page reads as one object.' },
-      { title: 'Fallback', body: 'Reduced-motion users get the same content as a plain stack.' },
+      { title: 'Entry', body: 'One wordmark, one button. The catalogue only exists once you choose to go in.' },
+      { title: 'Restraint', body: 'No carousels, no badges, no urgency. The garment photography carries the whole thing.' },
+      { title: 'Domain', body: 'An accented domain — mère.design — which resolves through punycode. Worth it for the mark.' },
     ],
   },
 
   /* ---------------- fashion design ---------------- */
   {
-    id: 'raw-seam-aw',
-    title: 'Raw Seam',
-    subtitle: 'AW capsule collection',
+    id: 'mere-denim',
+    title: 'mère Denim',
+    subtitle: 'Wide-leg denim',
     discipline: 'fashion',
-    year: '2025',
-    role: 'Design, pattern, styling',
-    cover: 'assets/placeholders/raw-seam-aw-cover.svg',
+    year: '2026',
+    role: 'Design, development, production',
+    credits: 'mère',
+    cover: 'assets/mere/jeans-back.jpg',
     images: [
-      'assets/placeholders/raw-seam-aw-01.svg',
-      'assets/placeholders/raw-seam-aw-02.svg',
-      'assets/placeholders/raw-seam-aw-03.svg',
-      'assets/placeholders/raw-seam-aw-04.svg',
+      'assets/mere/jeans-front.webp',
+      'assets/mere/jeans-back.jpg',
+      'assets/mere/patch.webp',
     ],
+    link: { href: 'https://xn--mre-6la.design', label: 'Shop mère' },
     description:
-      'PLACEHOLDER. Eight pieces built around exposed construction — the seam allowance left outside, finished rather than hidden.',
+      'A wide-leg jean in raw indigo with contrast topstitch. The detailing is where the label lives — a koi embroidery on the back right pocket and a printed leather patch at the waistband.',
     notes: [
-      { title: 'Fabric', body: 'Heavy cotton canvas and a washed wool, both chosen for how they hold a crease.' },
-      { title: 'Fit', body: 'One block, scaled up and down rather than redrawn per garment.' },
-      { title: 'Finishing', body: 'Flat-felled outside, bound in a contrast tape.' },
-    ],
-  },
-  {
-    id: 'uniform-study',
-    title: 'Uniform Study',
-    subtitle: 'Workwear research',
-    discipline: 'fashion',
-    year: '2024',
-    role: 'Research, design',
-    cover: 'assets/placeholders/uniform-study-cover.svg',
-    images: [
-      'assets/placeholders/uniform-study-01.svg',
-      'assets/placeholders/uniform-study-02.svg',
-      'assets/placeholders/uniform-study-03.svg',
-    ],
-    description:
-      'PLACEHOLDER. A research project on repetition — what changes when you design the same jacket eleven times.',
-    notes: [
-      { title: 'Method', body: 'One silhouette, one fabric, eleven variations in pocket and closure only.' },
-      { title: 'Output', body: 'A bound document and three sewn samples.' },
-    ],
-  },
-  {
-    id: 'second-skin-knit',
-    title: 'Second Skin',
-    subtitle: 'Knitwear series',
-    discipline: 'fashion',
-    year: '2023',
-    role: 'Design, knit development',
-    cover: 'assets/placeholders/second-skin-knit-cover.svg',
-    images: [
-      'assets/placeholders/second-skin-knit-01.svg',
-      'assets/placeholders/second-skin-knit-02.svg',
-      'assets/placeholders/second-skin-knit-03.svg',
-    ],
-    description:
-      'PLACEHOLDER. Four knitted pieces developed on a domestic machine, where the gauge limits became the shape language.',
-    notes: [
-      { title: 'Gauge', body: 'Everything worked at a single tension; shaping comes from stitch count alone.' },
-      { title: 'Colour', body: 'Undyed yarn throughout. The variation is in the fibre, not the dye.' },
+      { title: 'Fabric', body: 'Raw indigo denim, unwashed, so it takes its fades from whoever wears it rather than from a laundry.' },
+      { title: 'Cut', body: 'A high waist and a full, straight leg that holds its shape through the knee instead of tapering.' },
+      { title: 'Detail', body: 'Koi embroidered in faded rose on the back pocket; the patch is a printed texture rather than a stamped logo.' },
+      { title: 'Stitch', body: 'Gold-yellow topstitch throughout, left deliberately heavy against the dark indigo.' },
     ],
   },
 
-  /* ---------------- graphic design ---------------- */
+  /* ---------------- marketing ---------------- */
   {
-    id: 'specimen-01',
-    title: 'Specimen 01',
-    subtitle: 'Typeface specimen',
-    discipline: 'graphic',
-    year: '2025',
-    role: 'Editorial design',
-    cover: 'assets/placeholders/specimen-01-cover.svg',
-    images: [
-      'assets/placeholders/specimen-01-01.svg',
-      'assets/placeholders/specimen-01-02.svg',
-      'assets/placeholders/specimen-01-03.svg',
-    ],
-    description:
-      'PLACEHOLDER. A printed specimen for a grotesk in four weights, set entirely in the typeface it documents.',
-    notes: [
-      { title: 'Grid', body: 'A twelve-column grid used at three densities across the book.' },
-      { title: 'Print', body: 'Two-colour risograph on an uncoated stock.' },
-    ],
-  },
-  {
-    id: 'slow-press',
-    title: 'Slow Press',
-    subtitle: 'Publication identity',
-    discipline: 'graphic',
-    year: '2024',
-    role: 'Identity, layout',
-    cover: 'assets/placeholders/slow-press-cover.svg',
-    images: [
-      'assets/placeholders/slow-press-01.svg',
-      'assets/placeholders/slow-press-02.svg',
-      'assets/placeholders/slow-press-03.svg',
-    ],
-    description:
-      'PLACEHOLDER. Identity and layout system for a quarterly print publication — a mark, a grid and a set of rules thin enough for a volunteer team to follow.',
-    notes: [
-      { title: 'Mark', body: 'Drawn from the folded signature of the publication itself.' },
-      { title: 'System', body: 'Six page templates. Every issue is made from those six.' },
-    ],
-  },
-  {
-    id: 'monolith-identity',
-    title: 'Monolith',
-    subtitle: 'Brand identity',
-    discipline: 'graphic',
-    year: '2023',
-    role: 'Identity, art direction',
-    cover: 'assets/placeholders/monolith-identity-cover.svg',
-    images: [
-      'assets/placeholders/monolith-identity-01.svg',
-      'assets/placeholders/monolith-identity-02.svg',
-      'assets/placeholders/monolith-identity-03.svg',
-      'assets/placeholders/monolith-identity-04.svg',
-    ],
-    description:
-      'PLACEHOLDER. A full identity for an architecture studio: wordmark, stationery, signage and a site that is mostly photography.',
-    notes: [
-      { title: 'Wordmark', body: 'Custom-drawn, with the spacing tuned for small signage first and screen second.' },
-      { title: 'Application', body: 'Black, white and one grey. No secondary palette.' },
-    ],
-  },
-
-  /* ---------------- marketing case studies ---------------- */
-  {
-    id: 'harbor-launch',
-    title: 'Harbor',
-    subtitle: 'Go-to-market case study',
+    id: 'ty-nant',
+    title: 'Tŷ Nant',
+    subtitle: 'Trade campaign concept',
     discipline: 'marketing',
-    year: '2025',
+    year: '2026',
     role: 'Strategy, art direction',
-    cover: 'assets/placeholders/harbor-launch-cover.svg',
+    credits: 'Independent concept',
+    cover: 'assets/ty-nant/01.jpg',
     images: [
-      'assets/placeholders/harbor-launch-01.svg',
-      'assets/placeholders/harbor-launch-02.svg',
-      'assets/placeholders/harbor-launch-03.svg',
+      'assets/ty-nant/01.jpg',
+      'assets/ty-nant/02.jpg',
+      'assets/ty-nant/03.jpg',
+      'assets/ty-nant/04.jpg',
+      'assets/ty-nant/05.jpg',
+      'assets/ty-nant/06.jpg',
+      'assets/ty-nant/07.jpg',
+      'assets/ty-nant/08.jpg',
+      'assets/ty-nant/09.jpg',
+      'assets/ty-nant/10.jpg',
     ],
+    link: { href: 'assets/ty-nant/deck.pdf', label: 'Full deck (PDF)' },
     description:
-      'PLACEHOLDER. Positioning, messaging and launch creative for a B2B product entering a crowded category. Replace this with your real numbers and outcome.',
+      'A self-directed concept, not commissioned work. A trade campaign taking Tŷ Nant — Welsh mineral water in the Ross Lovegrove bottle — to independent hotels and restaurants, from the poster through to the CRM pipeline behind it.',
     notes: [
-      { title: 'Positioning', body: 'One sentence the whole company could repeat without reading it off a slide.' },
-      { title: 'Channels', body: 'Three channels run properly instead of seven run thinly.' },
-      { title: 'Result', body: 'PLACEHOLDER METRIC — put the real figure here.' },
-    ],
-  },
-  {
-    id: 'grove-rebrand',
-    title: 'Grove',
-    subtitle: 'Rebrand & campaign',
-    discipline: 'marketing',
-    year: '2024',
-    role: 'Brand strategy, campaign',
-    cover: 'assets/placeholders/grove-rebrand-cover.svg',
-    images: [
-      'assets/placeholders/grove-rebrand-01.svg',
-      'assets/placeholders/grove-rebrand-02.svg',
-      'assets/placeholders/grove-rebrand-03.svg',
-    ],
-    description:
-      'PLACEHOLDER. A consumer rebrand taken from audit through to the first campaign flight.',
-    notes: [
-      { title: 'Audit', body: 'Interviews with twenty customers before a single visual was made.' },
-      { title: 'Campaign', body: 'One idea stretched across print, out-of-home and social without restating itself.' },
+      { title: 'Premise', body: 'A place at the table. The bottle is already a design object; the campaign turns that into a trial order.' },
+      { title: 'Funnel', body: 'One sample request form serving paid search, organic and cold email, so channels can be compared honestly.' },
+      { title: 'Pilot', body: 'A 90-day search test with a decision at the end: expand only where demand and contribution support it.' },
+      { title: 'Caveat', body: 'The projections in the deck are modelled, not measured. It is a concept piece and says so on every page.' },
     ],
   },
 ];
