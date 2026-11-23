@@ -57,17 +57,22 @@ the `NN/NN` counter follow from the data; nothing else needs touching.
 
 ## Motion
 
-The gallery is a 3D carousel. Items sit on the surface of a cylinder turning
-about a vertical axis behind the screen, so the centred item faces you flat and
-forward while its neighbours angle away and recede. The row loops: it has no
-start and no end.
+The gallery is a 3D carousel. Items orbit the viewer on a horizontal circle
+but stay square to the camera — they never turn edge-on. The depth comes from
+them riding near at the centre of the arc and receding at the sides, where the
+circle also draws them together so they overlap. The row loops: no start, no
+end.
 
-Vertical wheel/trackpad input drives the rotation, with drag, arrow keys
-(plus Home/End) and touch. Position is eased toward a target in a rAF loop.
+This matches the reference, where every image shares the screen's single
+vanishing point. Nothing rotates; the 3D read is depth and overlap.
+
+Vertical wheel/trackpad input drives the orbit, with drag, arrow keys (plus
+Home/End) and touch. Position is eased toward a target in a rAF loop.
 
 The knobs are the constants at the top of `js/main.js`. `RADIUS_K` is the one
-to reach for: it is the cylinder radius as a multiple of viewport height, and
-*lowering* it tightens the curve and rotates items harder. The rest are `GAP`,
+to reach for: it is the orbit radius as a multiple of viewport height, and
+*lowering* it tightens the circle, so items recede and bunch together faster.
+`GAP` is negative, which is what makes neighbours overlap. The rest are `GAP`,
 `DIM`, `SHRINK`, `ARC_Y` (the vertical arc), `EASE`, and `FADE_ANGLE` /
 `EDGE_ANGLE`, which set where an item starts dimming and where it has faded
 out. Those two are in radians of turn rather than pixels, so changing

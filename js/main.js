@@ -22,17 +22,23 @@
   /* ------------------------------------------------------------------
      Gallery motion tuning. These are the knobs worth touching.
   ------------------------------------------------------------------ */
-  var GAP = 34;        // px of arc length between neighbouring items
+  // Items orbit the viewer on a horizontal circle but stay FACING the camera
+  // (billboarded) — they never turn edge-on. The depth read comes from them
+  // coming near at the centre of the arc and receding at the sides, where the
+  // circle also pulls them together so they overlap.
+  var GAP = -16;       // px of arc length between items; negative = overlap
   // Radius keys off viewport HEIGHT, because item widths derive from their
-  // vh-based heights. Keying it to width would flatten the rotation on wide
-  // screens and exaggerate it on narrow ones.
-  var RADIUS_K = 0.95; // cylinder radius as a multiple of viewport height
-  // Fade and cull are measured in radians of turn, not pixels, so that
-  // changing RADIUS_K cannot leave items snapping out while still face-on.
-  var FADE_ANGLE = 0.95; // rad at which an item has dimmed by DIM
-  var EDGE_ANGLE = 1.5;  // rad at which it has faded out completely (~86deg)
-  var DIM = 0.52;      // how far an item at FADE_ANGLE fades
-  var SHRINK = 0.17;   // extra scale falloff on top of the perspective
+  // vh-based heights. Keying it to width would flatten the arc on wide screens
+  // and exaggerate it on narrow ones.
+  var RADIUS_K = 0.75; // orbit radius as a multiple of viewport height
+  var RADIUS_MAX = 1000; // keep the far side of the orbit in front of the camera
+  // Fade and cull are measured in radians of travel, not pixels, so changing
+  // RADIUS_K cannot leave items snapping out while still near the centre.
+  var FADE_ANGLE = 1.0;  // rad at which an item has dimmed by DIM
+  var EDGE_ANGLE = 1.5;  // rad at which it has faded out completely
+  var DIM = 0.16;      // how far an item at FADE_ANGLE fades — the reference
+                       // keeps its off-centre images bright, so this is slight
+  var SHRINK = 0.22;   // extra scale falloff on top of the perspective
   var ARC_Y = 260;     // radius of the gentle vertical arc, in px
   var EASE = 0.085;    // lerp factor per frame
   // per-item vertical stagger, as a fraction of viewport height (cycles)
@@ -202,7 +208,7 @@
         cum += it.width + GAP;
       });
       loopWidth = cum;
-      radius = Math.max(vh * RADIUS_K, 560);
+      radius = clamp(vh * RADIUS_K, 520, RADIUS_MAX);
     }
 
     /* ---------- per-frame visual update ---------- */
@@ -248,10 +254,11 @@
         if (d > cull) { it.node.style.visibility = 'hidden'; continue; }
         it.node.style.visibility = '';
 
-        // Position on a cylinder of `radius` turning about a vertical axis:
-        // translateZ(-r) rotateY(theta) translateZ(r) puts the item on the
-        // surface and turns it to face outward, so neighbours angle away and
-        // recede instead of merely shrinking.
+        // Position on a circle of `radius` about a vertical axis:
+        // translateZ(-r) rotateY(t) translateZ(r) puts the item on the orbit,
+        // and the closing rotateY(-t) cancels the facing so it stays square to
+        // the camera. The item therefore never turns — it comes near at the
+        // centre and recedes at the sides, which is what reads as depth.
         var theta = rel / radius;                 // radians
         var deg = theta * 180 / Math.PI;
         var at = Math.abs(theta);
@@ -277,6 +284,7 @@
           ' translateZ(' + (-radius).toFixed(2) + 'px)' +
           ' rotateY(' + deg.toFixed(3) + 'deg)' +
           ' translateZ(' + radius.toFixed(2) + 'px)' +
+          ' rotateY(' + (-deg).toFixed(3) + 'deg)' +
           ' scale(' + (1 - SHRINK * eased).toFixed(4) + ')';
 
         if (!it.revealed && d < cull) reveal(i);

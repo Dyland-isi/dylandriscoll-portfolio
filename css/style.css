@@ -263,7 +263,7 @@ a { color: inherit; text-decoration: none; }
     left: 0;
     top: 50%;
     transform-origin: 50% 50%;
-    backface-visibility: hidden;
+    /* items stay square to the camera, so no backface ever shows */
   }
 }
 
