@@ -57,9 +57,17 @@ the `NN/NN` counter follow from the data; nothing else needs touching.
 
 ## Motion
 
-Vertical wheel/trackpad input drives horizontal movement, with drag, arrow keys
-(plus Home/End) and touch. Position is eased toward a target in a rAF loop;
-scale and opacity fall off with distance from viewport centre.
+The gallery is a 3D carousel. Items sit on the surface of a cylinder turning
+about a vertical axis behind the screen, so the centred item faces you flat and
+forward while its neighbours angle away and recede. The row loops: it has no
+start and no end.
+
+Vertical wheel/trackpad input drives the rotation, with drag, arrow keys
+(plus Home/End) and touch. Position is eased toward a target in a rAF loop.
+
+The knobs are the constants at the top of `js/main.js` — `GAP`, `RADIUS_K`
+(rotation strength), `DIM`, `SHRINK`, `ARC_Y` (the vertical arc), `CULL_K`
+and `EASE`.
 
 Under `prefers-reduced-motion: reduce` the row becomes a plain natively
 scrollable strip with no easing, scaling or dimming. Below 768px it becomes a

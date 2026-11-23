@@ -191,14 +191,13 @@ a { color: inherit; text-decoration: none; }
   will-change: transform;
 }
 
-/* .item carries the JS-driven falloff transform (translateY offset + scale).
+/* .item carries the JS-driven 3D transform (arc position + rotation).
    .item__frame carries the CSS reveal transition, so the two never fight. */
 .item {
   position: relative;
   flex: 0 0 auto;
   display: block;
   will-change: transform;
-  transform: translateY(var(--offset-y, 0px));
 }
 
 .item__frame {
@@ -229,13 +228,44 @@ a { color: inherit; text-decoration: none; }
 
 .item:hover .item__frame img { filter: saturate(1); }
 
-/* staggered heights + vertical offsets, cycling */
-.item:nth-child(6n + 1) { --item-h: 50vh; --offset-y: -4vh; }
-.item:nth-child(6n + 2) { --item-h: 64vh; --offset-y: 3vh; }
-.item:nth-child(6n + 3) { --item-h: 42vh; --offset-y: -7vh; }
-.item:nth-child(6n + 4) { --item-h: 58vh; --offset-y: 5vh; }
-.item:nth-child(6n + 5) { --item-h: 46vh; --offset-y: -2vh; }
-.item:nth-child(6n + 6) { --item-h: 60vh; --offset-y: 6vh; }
+/* staggered heights, cycling. The matching vertical offsets live in
+   STAGGER in js/main.js, because the 3D layout positions items itself. */
+.item:nth-child(6n + 1) { --item-h: 50vh; }
+.item:nth-child(6n + 2) { --item-h: 64vh; }
+.item:nth-child(6n + 3) { --item-h: 42vh; }
+.item:nth-child(6n + 4) { --item-h: 58vh; }
+.item:nth-child(6n + 5) { --item-h: 46vh; }
+.item:nth-child(6n + 6) { --item-h: 60vh; }
+
+/* ---- 3D carousel layout (default: pointer, wide, motion allowed) ----
+   Items sit on a cylinder around a vertical axis behind the screen. JS places
+   each one; CSS only establishes the 3D context. The flex row above remains
+   the layout for the mobile and reduced-motion fallbacks. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 769px) {
+  .viewport {
+    perspective: 1500px;
+    perspective-origin: 50% 47%;
+  }
+
+  .track {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    gap: 0;
+    transform-style: preserve-3d;
+  }
+
+  .item {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+  }
+}
 
 .item__caption {
   position: absolute;

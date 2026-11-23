@@ -19,6 +19,30 @@
 
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
+  /* ------------------------------------------------------------------
+     Gallery motion tuning. These are the knobs worth touching.
+  ------------------------------------------------------------------ */
+  var GAP = 34;        // px of arc length between neighbouring items
+  // Radius keys off viewport HEIGHT, because item widths derive from their
+  // vh-based heights. Keying it to width would flatten the rotation on wide
+  // screens and exaggerate it on narrow ones.
+  var RADIUS_K = 1.3;  // cylinder radius as a multiple of viewport height
+  var DEPTH_FADE = 0.75; // opacity falloff distance, as a multiple of vw
+  var DIM = 0.48;      // how far the furthest visible item fades
+  var SHRINK = 0.17;   // extra scale falloff on top of the perspective
+  var ARC_Y = 260;     // radius of the gentle vertical arc, in px
+  var CULL_K = 1.5;    // hide items beyond this multiple of vw from centre
+  var EASE = 0.085;    // lerp factor per frame
+  // per-item vertical stagger, as a fraction of viewport height (cycles)
+  var STAGGER = [-0.04, 0.03, -0.07, 0.05, -0.02, 0.06];
+
+  // signed distance into (-L/2, L/2] so the row wraps seamlessly
+  function wrapRel(v, L) {
+    if (!L) return v;
+    v = ((v % L) + L) % L;
+    return v > L / 2 ? v - L : v;
+  }
+
   function byId(id) {
     for (var i = 0; i < PROJECTS.length; i++) {
       if (PROJECTS[i].id === id) return PROJECTS[i];
@@ -43,10 +67,12 @@
 
     var items = [];      // { node, frame, center, width }
     var list = [];       // filtered projects
-    var offset = 0;      // current translate (px, positive = moved left)
+    var offset = 0;      // current arc position (px travelled along the cylinder)
     var target = 0;
-    var minOffset = 0;
+    var minOffset = 0;   // only used by the reduced-motion / mobile fallbacks
     var maxOffset = 0;
+    var loopWidth = 0;   // arc length of one full revolution
+    var radius = 1000;
     var active = -1;
     var raf = null;
     var dragging = false;
@@ -122,7 +148,9 @@
       targetIndex = items.length ? 0 : null;
       measure();
       // start centred on the first item, and stay there as covers decode
-      if (items.length) offset = target = minOffset;
+      if (items.length) {
+        offset = target = items[0].center - viewport.clientWidth / 2;
+      }
       update(true);
       // reveal whatever is already near the viewport, staggered
       items.forEach(function (it, i) {
@@ -133,27 +161,45 @@
     function reveal(i) {
       var it = items[i];
       if (!it || it.revealed) return;
-      if (!mobileQuery.matches && !reduceMotion.matches) {
+      if (is3D()) {
         var vw = viewport.clientWidth;
-        if (Math.abs(it.center - offset - vw / 2) > vw * 1.15) return;
+        if (Math.abs(wrapRel(it.center - offset - vw / 2, loopWidth)) > vw) return;
       }
       it.revealed = true;
       it.node.classList.add('is-revealed');
     }
 
     /* ---------- measurement ---------- */
+    function is3D() { return !mobileQuery.matches && !reduceMotion.matches; }
+
     function measure() {
       var vw = viewport.clientWidth;
-      items.forEach(function (it) {
+      var vh = viewport.clientHeight;
+
+      if (!is3D()) {
+        // flex/grid fallbacks: the browser owns positioning
+        items.forEach(function (it) {
+          it.width = it.node.offsetWidth;
+          it.center = it.node.offsetLeft + it.width / 2;
+        });
+        if (!items.length) { minOffset = maxOffset = 0; return; }
+        minOffset = items[0].center - vw / 2;
+        maxOffset = items[items.length - 1].center - vw / 2;
+        if (maxOffset < minOffset) maxOffset = minOffset;
+        return;
+      }
+
+      // 3D: we lay the items out ourselves along the arc
+      var cum = 0;
+      items.forEach(function (it, i) {
         it.width = it.node.offsetWidth;
-        it.center = it.node.offsetLeft + it.width / 2;
+        it.height = it.node.offsetHeight;
+        it.stagger = STAGGER[i % STAGGER.length] * vh;
+        it.center = cum + it.width / 2;
+        cum += it.width + GAP;
       });
-      if (!items.length) { minOffset = maxOffset = 0; return; }
-      minOffset = items[0].center - vw / 2;
-      maxOffset = items[items.length - 1].center - vw / 2;
-      if (maxOffset < minOffset) maxOffset = minOffset;
-      target = clamp(target, minOffset, maxOffset);
-      offset = clamp(offset, minOffset, maxOffset);
+      loopWidth = cum;
+      radius = Math.max(vh * RADIUS_K, 560);
     }
 
     /* ---------- per-frame visual update ---------- */
@@ -165,46 +211,66 @@
         return;
       }
 
-      // In the stacked (mobile) and reduced-motion layouts there is no falloff
-      // and no transform — CSS owns the layout entirely.
-      var plain = mobileQuery.matches || reduceMotion.matches;
-
-      if (!plain) track.style.transform = 'translate3d(' + (-offset).toFixed(2) + 'px,0,0)';
-
       var best = 0;
       var bestD = Infinity;
-      var falloff = vw * 0.6;
-      // What counts as "the middle" depends on the layout in force: the eased
-      // offset normally, the native scroll position under reduced motion, and
-      // nothing at all in the stacked mobile layout.
-      var base;
-      if (mobileQuery.matches) base = 0;
-      else if (reduceMotion.matches) base = viewport.scrollLeft;
-      else base = offset;
+      var falloff = vw * DEPTH_FADE;
+      var cull = vw * CULL_K;
+      var spatial = is3D();
+
+      // In the stacked (mobile) and reduced-motion layouts CSS owns the layout
+      // entirely; "the middle" is then read off the native scroll position.
+      var base = mobileQuery.matches ? 0
+        : reduceMotion.matches ? viewport.scrollLeft
+        : offset;
+
+      if (!spatial) track.style.transform = '';
 
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
-        var d = Math.abs(it.center - base - vw / 2);
-        if (d < bestD) { bestD = d; best = i; }
 
-        if (plain) {
+        if (!spatial) {
+          var dFlat = Math.abs(it.center - base - vw / 2);
+          if (dFlat < bestD) { bestD = dFlat; best = i; }
           it.node.style.opacity = '';
           it.node.style.transform = '';
+          it.node.style.visibility = '';
           continue;
         }
 
-        var n = Math.min(1, d / falloff);
-        var eased = n * n * (3 - 2 * n); // smoothstep
-        var scale = 1 - 0.16 * eased;
-        var op = 1 - 0.68 * eased;
+        // Signed arc distance from the centre of the screen, wrapped so the
+        // row is endless in both directions.
+        var rel = wrapRel(it.center - base - vw / 2, loopWidth);
+        var d = Math.abs(rel);
+        if (d < bestD) { bestD = d; best = i; }
 
-        // falloff opacity lives on .item; the first-appearance fade lives on
-        // .item__frame, so the two compose instead of overwriting each other.
-        it.node.style.opacity = op.toFixed(3);
+        if (d > cull) { it.node.style.visibility = 'hidden'; continue; }
+        it.node.style.visibility = '';
+
+        // Position on a cylinder of `radius` turning about a vertical axis:
+        // translateZ(-r) rotateY(theta) translateZ(r) puts the item on the
+        // surface and turns it to face outward, so neighbours angle away and
+        // recede instead of merely shrinking.
+        var theta = rel / radius;                 // radians
+        var deg = theta * 180 / Math.PI;
+        var u = Math.min(1, d / falloff);
+        var eased = u * u * (3 - 2 * u);          // smoothstep
+
+        var y = it.stagger + ARC_Y * (1 - Math.cos(theta));
+        // The item sits at left:0; top:50%, so this shift takes its centre to
+        // the centre of the screen. It is applied last (listed first) so the
+        // cylinder rotation still happens about the item's own centre.
+        var dx = vw / 2 - it.width / 2;
+        var dy = y - it.height / 2;
+
+        it.node.style.opacity = (1 - DIM * eased).toFixed(3);
         it.node.style.transform =
-          'translate3d(0,' + getOffsetY(it.node) + ',0) scale(' + scale.toFixed(4) + ')';
+          'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)' +
+          ' translateZ(' + (-radius).toFixed(2) + 'px)' +
+          ' rotateY(' + deg.toFixed(3) + 'deg)' +
+          ' translateZ(' + radius.toFixed(2) + 'px)' +
+          ' scale(' + (1 - SHRINK * eased).toFixed(4) + ')';
 
-        if (!it.revealed && d < vw * 1.15) reveal(i);
+        if (!it.revealed && d < vw) reveal(i);
       }
 
       if (best !== active) {
@@ -220,6 +286,10 @@
       if (reduceMotion.matches && !mobileQuery.matches) {
         var scrollSpan = viewport.scrollWidth - viewport.clientWidth;
         progress = scrollSpan > 0 ? viewport.scrollLeft / scrollSpan : 0;
+      } else if (spatial && loopWidth > 0) {
+        // the row loops, so the rail shows position within one revolution
+        var start = items.length ? items[0].center - vw / 2 : 0;
+        progress = (((offset - start) % loopWidth) + loopWidth) % loopWidth / loopWidth;
       } else {
         var span = maxOffset - minOffset;
         progress = span > 0 ? (offset - minOffset) / span : 0;
@@ -231,15 +301,6 @@
       if (snap) { /* nothing extra */ }
     }
 
-    // read the CSS-declared --offset-y (a vh value) once per node
-    var offsetYCache = new WeakMap();
-    function getOffsetY(node) {
-      if (offsetYCache.has(node)) return offsetYCache.get(node);
-      var v = getComputedStyle(node).getPropertyValue('--offset-y').trim() || '0px';
-      offsetYCache.set(node, v);
-      return v;
-    }
-
     /* ---------- rAF loop with inertial lerp ---------- */
     function tick() {
       var diff = target - offset;
@@ -249,7 +310,7 @@
         raf = null;
         return;
       }
-      offset += diff * 0.085;
+      offset += diff * EASE;
       update();
       raf = requestAnimationFrame(tick);
     }
@@ -259,23 +320,37 @@
     }
 
     function setTarget(v) {
-      target = clamp(v, minOffset, maxOffset);
+      // the 3D row loops, so it is never clamped
+      target = is3D() ? v : clamp(v, minOffset, maxOffset);
       kick();
     }
 
     function goTo(index) {
       if (!items.length) return;
-      targetIndex = clamp(index, 0, items.length - 1);
-      setTarget(items[targetIndex].center - viewport.clientWidth / 2);
+      var vw = viewport.clientWidth;
+      if (!is3D()) {
+        targetIndex = clamp(index, 0, items.length - 1);
+        setTarget(items[targetIndex].center - vw / 2);
+        return;
+      }
+      // wrap the index too, and take the shorter way round
+      var n = items.length;
+      targetIndex = ((index % n) + n) % n;
+      target += wrapRel(items[targetIndex].center - vw / 2 - target, loopWidth);
+      kick();
     }
 
     // Re-aim at whatever we were heading for. Called after a re-measure so a
     // late-decoding image can't leave the row off-centre.
     function retarget() {
-      if (targetIndex != null && items[targetIndex]) {
-        target = clamp(items[targetIndex].center - viewport.clientWidth / 2, minOffset, maxOffset);
-        kick();
+      if (targetIndex == null || !items[targetIndex]) return;
+      var vw = viewport.clientWidth;
+      if (is3D()) {
+        target += wrapRel(items[targetIndex].center - vw / 2 - target, loopWidth);
+      } else {
+        target = clamp(items[targetIndex].center - vw / 2, minOffset, maxOffset);
       }
+      kick();
     }
 
     /* ---------- input: wheel / trackpad ---------- */
@@ -363,7 +438,6 @@
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        offsetYCache = new WeakMap();
         measure();
         retarget();
         update(true);
