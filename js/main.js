@@ -595,7 +595,7 @@
     var portrait = el('div', 'about__portrait');
     var img = el('img');
     img.src = a.portrait;
-    img.alt = 'Portrait of Dylan Driscoll — placeholder image';
+    img.alt = 'Dylan Driscoll';
     portrait.appendChild(img);
 
     var col = el('div');

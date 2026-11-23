@@ -48,12 +48,14 @@ Everything lives in `js/data.js`. Add an object to `PROJECTS`:
 Order in the array is the order in the gallery. The discipline filter row and
 the `NN/NN` counter follow from the data; nothing else needs touching.
 
-## Still placeholder
+## Still to replace
 
-- every image in `assets/placeholders/` (they say PLACEHOLDER on them)
-- all 14 project entries in `js/data.js` — titles, copy, roles, years, notes
-- `SITE.email`, `SITE.location`, `SITE.socials` and the whole `SITE.about` block
-- the "credits" meta row on project pages
+- `SITE.email` is `hello@interfacecardiff.com` — change it if that is not the
+  address you want public
+- the Instagram link in `SITE.socials` is still `#`
+- the three site previews in `assets/web/` are 800×500 browser captures, so
+  they are soft on a high-DPI screen; swap for retina exports when you have them
+- years are all 2026; correct any that are wrong
 
 ## Motion
 

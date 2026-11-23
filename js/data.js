@@ -32,8 +32,7 @@ const SITE = {
     { label: 'instagram', href: '#' },
   ],
   about: {
-    // TODO swap for a real portrait
-    portrait: 'assets/placeholders/portrait.svg',
+    portrait: 'assets/about/field.jpg',
     headline: 'The person\nbehind the work.',
     intro: 'Hi, I’m Dylan.',
     bio: 'I’m a multidisciplinary designer working across software, fashion, graphic design and brand marketing. Most of my time goes into product and web design — interfaces, design systems and the small motion details that make a screen feel considered. The rest goes into garments, printed matter and campaigns, which keep the digital work honest.',
