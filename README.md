@@ -59,9 +59,13 @@ into another origin.
 - `assets/live/interface/` is a straight copy of the Interface source, minus
   `.git`, the deploy files and one unused video. It runs its real JS.
 - `assets/live/topwell/` is the server-rendered home page plus the assets it
-  needs, taken from `topwell-main/public/`. Videos (40MB) are left out and the
-  poster frames stand in; the locale modal and chat widget are hidden; nav
-  links point at the live site.
+  needs, taken from `topwell-main/public/`. The locale modal and chat widget
+  are hidden and nav links point at the live site.
+  Its videos are re-encoded for the embed (CRF 30, audio dropped from the three
+  muted loops, kept on the testimonial which has controls), and the two hero
+  loops are cut to 24s since they play as silent backgrounds. 43MB becomes
+  12MB with no visible difference at the size the preview renders. The
+  originals are untouched in the Topwell repo.
 - mère stays a still capture. It is Shopify, there is no local source, and its
   CDN blocks cross-origin loads.
 
