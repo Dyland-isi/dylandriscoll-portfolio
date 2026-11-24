@@ -73,6 +73,13 @@ The frame renders at 1440px and is scaled into the column, so you see the
 desktop layout rather than the mobile one. Below 768px it renders at the
 device's own width instead.
 
+The gallery does the same thing for whichever item is centred: one iframe
+exists at a time and moves between items, mounting 450ms after the row
+settles so nothing loads while you scrub. It is `pointer-events: none`, so
+dragging the row and clicking through to the project still work over the top
+of it. Items with no `preview` keep their cover image, and neither the mobile
+stack nor the reduced-motion row mounts a frame at all.
+
 **If either site changes, these copies do not.** Re-copy Interface, and re-run
 the Topwell build, when you want the preview to catch up.
 

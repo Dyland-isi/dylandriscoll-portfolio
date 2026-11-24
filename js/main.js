@@ -68,7 +68,7 @@
     var thumb = document.getElementById('railThumb');
     var filtersEl = document.getElementById('filters');
     var emptyEl = document.getElementById('galleryEmpty');
-    var live = document.getElementById('liveRegion');
+    var liveRegion = document.getElementById('liveRegion');
 
     var filter = new URLSearchParams(location.search).get('d') || 'all';
     if (!DISCIPLINES[filter]) filter = 'all';
@@ -117,6 +117,8 @@
 
     /* ---------- build the row ---------- */
     function build() {
+      clearTimeout(liveTimer);
+      clearLive();
       track.innerHTML = '';
       items = [];
       list = PROJECTS.filter(function (p) {
@@ -143,6 +145,8 @@
         img.draggable = false;
         frame.appendChild(img);
 
+        if (p.preview) frame.classList.add('item__frame--live');
+
         var cap = el('div', 'item__caption');
         cap.appendChild(el('p', 'item__title', p.title));
         cap.appendChild(el('p', 'item__sub', p.subtitle + ' · ' + p.year));
@@ -155,7 +159,10 @@
         });
 
         track.appendChild(a);
-        items.push({ node: a, frame: frame, center: 0, width: 0, revealed: false });
+        items.push({
+          node: a, frame: frame, center: 0, width: 0, revealed: false,
+          preview: p.preview || null,
+        });
       });
 
       offset = 0;
@@ -304,7 +311,11 @@
           it.node.classList.toggle('is-active', i === best);
         });
         counter.textContent = pad(best + 1) + '/' + pad(items.length);
-        if (live) live.textContent = list[best].title + ', ' + (best + 1) + ' of ' + items.length;
+        if (liveRegion) {
+          liveRegion.textContent =
+            list[best].title + ', ' + (best + 1) + ' of ' + items.length;
+        }
+        scheduleLive(best);
       }
 
       var progress;
@@ -324,6 +335,76 @@
       thumb.style.transform = 'translateX(' + (progress * (railW - thumbW)).toFixed(2) + 'px)';
 
       if (snap) { /* nothing extra */ }
+    }
+
+    /* ---------- live cover for the centred item ----------
+       One iframe exists at a time and moves to whichever item is centred, so
+       a project's real site plays in the gallery without putting a dozen
+       frames inside a 3D-transformed row. It mounts only once the row has
+       settled, so nothing loads while you are scrubbing through. */
+    var LIVE_W = 1440;        // logical width the preview renders at
+    var live = null;          // { wrap, frame, src }
+    var liveTimer = null;
+
+    function liveAllowed() { return is3D(); }
+
+    function ensureLive() {
+      if (live) return live;
+      var wrap = el('div', 'item__live');
+      var frame = document.createElement('iframe');
+      frame.className = 'item__live-frame';
+      // decorative here: the item's own link is what you interact with
+      frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
+      frame.setAttribute('tabindex', '-1');
+      frame.setAttribute('aria-hidden', 'true');
+      frame.addEventListener('load', function () {
+        if (live && live.src) wrap.classList.add('is-on');
+      });
+      wrap.appendChild(frame);
+      live = { wrap: wrap, frame: frame, src: null };
+      return live;
+    }
+
+    function fitLive(it) {
+      if (!live || !it) return;
+      var k = it.node.offsetWidth / LIVE_W;
+      if (!k) return;
+      live.frame.style.width = LIVE_W + 'px';
+      live.frame.style.height = Math.round(it.node.offsetHeight / k) + 'px';
+      live.frame.style.transform = 'scale(' + k.toFixed(5) + ')';
+    }
+
+    function clearLive() {
+      if (!live) return;
+      live.wrap.classList.remove('is-on');
+      if (live.wrap.parentNode) live.wrap.parentNode.removeChild(live.wrap);
+      live.frame.removeAttribute('src');
+      live.src = null;
+    }
+
+    function setLive(index) {
+      var it = items[index];
+      if (!liveAllowed() || !it || !it.preview) { clearLive(); return; }
+      var L = ensureLive();
+      if (L.wrap.parentNode !== it.frame) it.frame.appendChild(L.wrap);
+      fitLive(it);
+      if (L.src !== it.preview) {
+        L.wrap.classList.remove('is-on');
+        L.src = it.preview;
+        L.frame.src = it.preview;
+      } else {
+        L.wrap.classList.add('is-on');
+      }
+    }
+
+    // wait for the row to settle before loading anything
+    function scheduleLive(index) {
+      clearTimeout(liveTimer);
+      if (!liveAllowed()) return;
+      var it = items[index];
+      if (!it || !it.preview) { clearLive(); return; }
+      if (live && live.src !== it.preview) live.wrap.classList.remove('is-on');
+      liveTimer = setTimeout(function () { setLive(index); }, 450);
     }
 
     /* ---------- rAF loop with inertial lerp ---------- */
@@ -466,6 +547,7 @@
         measure();
         retarget();
         update(true);
+        if (liveAllowed()) fitLive(items[active]); else clearLive();
       }, 120);
     });
 
