@@ -40,6 +40,8 @@
                        // keeps its off-centre images bright, so this is slight
   var SHRINK = 0.22;   // extra scale falloff on top of the perspective
   var ARC_Y = 260;     // radius of the gentle vertical arc, in px
+  var PERSPECTIVE = 1500; // viewing distance used for the foreshortening
+  var ORIGIN_Y = 0.47; // vanishing point, as a fraction of viewport height
   var EASE = 0.085;    // lerp factor per frame
   // per-item vertical stagger, as a fraction of viewport height (cycles)
   // biased slightly upward: the caption hangs below the centred item and has
@@ -233,6 +235,7 @@
     /* ---------- per-frame visual update ---------- */
     function update(snap) {
       var vw = viewport.clientWidth;
+      var vh = viewport.clientHeight;
       if (!items.length) {
         track.style.transform = 'translate3d(0,0,0)';
         counter.textContent = '00/00';
@@ -297,21 +300,26 @@
         var e = clamp((at - FADE_ANGLE) / (EDGE_ANGLE - FADE_ANGLE), 0, 1);
         var edge = 1 - e * e * (3 - 2 * e);
 
-        var y = it.stagger + ARC_Y * (1 - Math.cos(theta));
-        // The item sits at left:0; top:50%, so this shift takes its centre to
-        // the centre of the screen. It is applied last (listed first) so the
-        // cylinder rotation still happens about the item's own centre.
-        var dx = vw / 2 - it.width / 2;
-        var dy = y - it.height / 2;
+        // Project the point on the orbit by hand. World position first:
+        var wx = radius * Math.sin(theta);              // along the arc
+        var wz = radius * (Math.cos(theta) - 1);        // how far it recedes
+        var wy = vh / 2 + it.stagger + ARC_Y * (1 - Math.cos(theta));
+
+        // then the perspective divide, about the vanishing point
+        var persp = PERSPECTIVE / (PERSPECTIVE - wz);
+        var ox = vw / 2, oy = vh * ORIGIN_Y;
+        var cxp = ox + wx * persp;
+        var cyp = oy + (wy - oy) * persp;
+
+        var scale = persp * (1 - SHRINK * eased);
+        // the item sits at left:0; top:50%, so its own centre starts here
+        var dx = cxp - it.width / 2;
+        var dy = cyp - (vh / 2 + it.height / 2);
 
         it.node.style.opacity = ((1 - DIM * eased) * edge).toFixed(3);
         it.node.style.transform =
           'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)' +
-          ' translateZ(' + (-radius).toFixed(2) + 'px)' +
-          ' rotateY(' + deg.toFixed(3) + 'deg)' +
-          ' translateZ(' + radius.toFixed(2) + 'px)' +
-          ' rotateY(' + (-deg).toFixed(3) + 'deg)' +
-          ' scale(' + (1 - SHRINK * eased).toFixed(4) + ')';
+          ' scale(' + scale.toFixed(5) + ')';
 
         if (!it.revealed && d < cull) reveal(i);
       }
@@ -513,8 +521,12 @@
     }, { passive: false });
 
     /* ---------- input: drag / touch swipe ---------- */
+    // Touch and pen only. A mouse drag fought the wheel easing — you would
+    // start a gesture mid-glide and the row would jump — and it is what put
+    // the grab cursor on the gallery. Pointer devices steer with the wheel.
     viewport.addEventListener('pointerdown', function (e) {
       if (mobileQuery.matches || reduceMotion.matches) return;
+      if (e.pointerType === 'mouse') return;
       if (e.button != null && e.button !== 0) return;
       dragging = true;
       dragged = false;

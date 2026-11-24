@@ -173,11 +173,12 @@ a { color: inherit; text-decoration: none; }
   position: fixed;
   inset: 0;
   overflow: hidden;
-  cursor: grab;
+  /* no grab cursor: the row is driven by the wheel, and a mouse drag would
+     fight the easing rather than help it */
+  cursor: default;
   touch-action: pan-y;
 }
 
-.viewport.is-dragging { cursor: grabbing; }
 
 .track {
   position: absolute;
@@ -266,12 +267,12 @@ a { color: inherit; text-decoration: none; }
    Items sit on a cylinder around a vertical axis behind the screen. JS places
    each one; CSS only establishes the 3D context. The flex row above remains
    the layout for the mobile and reduced-motion fallbacks. */
+/* The items are billboarded — they never turn — so the only thing the 3D
+   pipeline contributes is perspective foreshortening, which JS computes
+   directly. Keeping the transforms 2D matters: an element pushed to a
+   non-zero Z inside preserve-3d paints in its projected position but is not
+   hit-tested there, so off-centre items simply could not be clicked. */
 @media (prefers-reduced-motion: no-preference) and (min-width: 769px) {
-  .viewport {
-    perspective: 1500px;
-    perspective-origin: 50% 47%;
-  }
-
   .track {
     position: absolute;
     inset: 0;
@@ -280,7 +281,6 @@ a { color: inherit; text-decoration: none; }
     height: 100%;
     padding: 0;
     gap: 0;
-    transform-style: preserve-3d;
   }
 
   .item {

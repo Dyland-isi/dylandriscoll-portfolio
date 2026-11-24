@@ -107,11 +107,23 @@ them riding near at the centre of the arc and receding at the sides, where the
 circle also draws them together so they overlap. The row loops: no start, no
 end.
 
+The projection is computed in JS and applied as a plain 2D `translate` +
+`scale`, rather than handed to the browser as `preserve-3d` with real Z.
+Since the items never rotate, the only thing the 3D pipeline added was
+foreshortening, which is one divide — and an element at a non-zero Z inside
+`preserve-3d` paints in its projected position but is **not hit-tested**
+there, which made every off-centre item unclickable. `PERSPECTIVE` and
+`ORIGIN_Y` set the viewing distance and vanishing point.
+
+The row is driven by the wheel, arrow keys and touch. There is deliberately
+no mouse drag: it competed with the easing, and it was what put a grab
+cursor on the gallery.
+
 This matches the reference, where every image shares the screen's single
 vanishing point. Nothing rotates; the 3D read is depth and overlap.
 
-Vertical wheel/trackpad input drives the orbit, with drag, arrow keys (plus
-Home/End) and touch. Position is eased toward a target in a rAF loop.
+Vertical wheel/trackpad input drives the orbit, with arrow keys (plus
+Home/End) and touch drag. Position is eased toward a target in a rAF loop.
 
 The knobs are the constants at the top of `js/main.js`. `RADIUS_K` is the one
 to reach for: it is the orbit radius as a multiple of viewport height, and
