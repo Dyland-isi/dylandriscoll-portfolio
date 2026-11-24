@@ -42,7 +42,9 @@
   var ARC_Y = 260;     // radius of the gentle vertical arc, in px
   var EASE = 0.085;    // lerp factor per frame
   // per-item vertical stagger, as a fraction of viewport height (cycles)
-  var STAGGER = [-0.04, 0.03, -0.07, 0.05, -0.02, 0.06];
+  // biased slightly upward: the caption hangs below the centred item and has
+  // to stay clear of the counter at the bottom of the screen
+  var STAGGER = [-0.05, 0.00, -0.08, 0.01, -0.04, 0.02];
 
   // signed distance into (-L/2, L/2] so the row wraps seamlessly
   function wrapRel(v, L) {
@@ -357,12 +359,44 @@
       frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
       frame.setAttribute('tabindex', '-1');
       frame.setAttribute('aria-hidden', 'true');
+      // the cover is a fixed view of the hero, never a scrollable page
+      frame.setAttribute('scrolling', 'no');
       frame.addEventListener('load', function () {
         if (live && live.src) wrap.classList.add('is-on');
+        pinToTop(frame);
       });
       wrap.appendChild(frame);
       live = { wrap: wrap, frame: frame, src: null };
       return live;
+    }
+
+    // Hold the cover on the hero. The embedded site is a real page and will
+    // happily scroll — from its own scripts, from a restored position, from a
+    // stray gesture — and a gallery cover showing section three of a site is
+    // just confusing. Same-origin, so this can be enforced from the inside.
+    function pinToTop(f) {
+      var d;
+      try { d = f.contentDocument; } catch (e) { return; }
+      if (!d) return;
+
+      if (!d.getElementById('__cover_lock')) {
+        var st = d.createElement('style');
+        st.id = '__cover_lock';
+        st.textContent =
+          'html,body{overflow:hidden !important;scroll-behavior:auto !important}';
+        (d.head || d.documentElement).appendChild(st);
+      }
+
+      var top = function () {
+        if (d.documentElement.scrollTop) d.documentElement.scrollTop = 0;
+        if (d.body && d.body.scrollTop) d.body.scrollTop = 0;
+      };
+      top();
+      if (!f.__pinned) {
+        f.__pinned = true;
+        d.addEventListener('scroll', top, true);
+        try { f.contentWindow.addEventListener('scroll', top, true); } catch (e) { /* ignore */ }
+      }
     }
 
     function fitLive(it) {
@@ -379,6 +413,7 @@
       live.wrap.classList.remove('is-on');
       if (live.wrap.parentNode) live.wrap.parentNode.removeChild(live.wrap);
       live.frame.removeAttribute('src');
+      live.frame.__pinned = false;
       live.src = null;
     }
 
@@ -391,9 +426,11 @@
       if (L.src !== it.preview) {
         L.wrap.classList.remove('is-on');
         L.src = it.preview;
+        L.frame.__pinned = false;   // a new document is on its way
         L.frame.src = it.preview;
       } else {
         L.wrap.classList.add('is-on');
+        pinToTop(L.frame);          // snap back if it has drifted
       }
     }
 
