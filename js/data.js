@@ -16,6 +16,7 @@
      notes[]     { title, body } — small numbered annotations down the column
      link        optional { href, label } — a live site or a file to open
      preview     optional path to an HTML page to embed as a live preview
+     previewTop  optional scroll offset, in px, to hold that preview at
      previewNote optional caption under that preview
      credits     optional string for the right-hand meta column
 
@@ -79,6 +80,9 @@ const PROJECTS = [
     images: [],
     link: { href: 'https://www.interfacecardiff.com', label: 'interfacecardiff.com' },
     preview: 'assets/live/interface/index.html',
+    // the orb sits in a sticky stage with a -128px margin, so it only centres
+    // once that stage pins; hold the cover there rather than at the very top
+    previewTop: 128,
     previewNote: 'Live preview — the real site, running here',
     description:
       'My own studio. Interface finds the bottleneck in a business and builds the system around it — websites, automation, AI agents and the infrastructure underneath. The site had to argue for that without sounding like every other agency.',
@@ -109,26 +113,6 @@ const PROJECTS = [
       { title: 'Reach', body: 'Regional routing so pricing, currency and shipping are right for the visitor before they ask.' },
     ],
   },
-  {
-    id: 'mere-store',
-    title: 'mère',
-    subtitle: 'Brand & storefront',
-    discipline: 'software',
-    year: '2026',
-    role: 'Brand, web design, build',
-    credits: 'mère',
-    cover: 'assets/web/mere-site.jpg',
-    images: ['assets/web/mere-site.jpg', 'assets/mere/patch.webp'],
-    link: { href: 'https://xn--mre-6la.design', label: 'mère.design' },
-    description:
-      'The storefront for my own garment label. Minimal, slow, and deliberately unlike a normal product grid — the entry is a single mark on a turning globe before the collection is shown at all.',
-    notes: [
-      { title: 'Entry', body: 'One wordmark, one button. The catalogue only exists once you choose to go in.' },
-      { title: 'Restraint', body: 'No carousels, no badges, no urgency. The garment photography carries the whole thing.' },
-      { title: 'Domain', body: 'An accented domain — mère.design — which resolves through punycode. Worth it for the mark.' },
-    ],
-  },
-
   /* ---------------- fashion design ---------------- */
   {
     id: 'mere-denim',

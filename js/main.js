@@ -119,7 +119,6 @@
 
     /* ---------- build the row ---------- */
     function build() {
-      clearTimeout(liveTimer);
       clearLive();
       track.innerHTML = '';
       items = [];
@@ -164,6 +163,7 @@
         items.push({
           node: a, frame: frame, center: 0, width: 0, revealed: false,
           preview: p.preview || null,
+          previewTop: p.previewTop || 0,
         });
       });
 
@@ -226,6 +226,8 @@
       });
       loopWidth = cum;
       radius = clamp(vh * RADIUS_K, 520, RADIUS_MAX);
+      // item sizes have just changed, so any mounted preview needs re-fitting
+      items.forEach(fitLive);
     }
 
     /* ---------- per-frame visual update ---------- */
@@ -268,8 +270,15 @@
         var d = Math.abs(rel);
         if (d < bestD) { bestD = d; best = i; }
 
-        if (d > cull) { it.node.style.visibility = 'hidden'; continue; }
+        // a margin on the way out, so an item sitting on the boundary cannot
+        // flicker between mounted and torn down
+        if (d > cull) {
+          it.node.style.visibility = 'hidden';
+          if (d > cull * 1.15) syncLive(i, false);
+          continue;
+        }
         it.node.style.visibility = '';
+        syncLive(i, true);
 
         // Position on a circle of `radius` about a vertical axis:
         // translateZ(-r) rotateY(t) translateZ(r) puts the item on the orbit,
@@ -317,7 +326,6 @@
           liveRegion.textContent =
             list[best].title + ', ' + (best + 1) + ' of ' + items.length;
         }
-        scheduleLive(best);
       }
 
       var progress;
@@ -339,19 +347,17 @@
       if (snap) { /* nothing extra */ }
     }
 
-    /* ---------- live cover for the centred item ----------
-       One iframe exists at a time and moves to whichever item is centred, so
-       a project's real site plays in the gallery without putting a dozen
-       frames inside a 3D-transformed row. It mounts only once the row has
-       settled, so nothing loads while you are scrubbing through. */
+    /* ---------- live covers ----------
+       Each project that has a preview gets its own frame, mounted while the
+       item is anywhere in view and torn down once it is culled — so a video
+       keeps playing until its item actually leaves the screen rather than
+       stopping the moment something else takes the centre. Only the handful
+       of items within the cull angle can ever be mounted at once. */
     var LIVE_W = 1440;        // logical width the preview renders at
-    var live = null;          // { wrap, frame, src }
-    var liveTimer = null;
 
     function liveAllowed() { return is3D(); }
 
-    function ensureLive() {
-      if (live) return live;
+    function makeLive(it) {
       var wrap = el('div', 'item__live');
       var frame = document.createElement('iframe');
       frame.className = 'item__live-frame';
@@ -362,19 +368,46 @@
       // the cover is a fixed view of the hero, never a scrollable page
       frame.setAttribute('scrolling', 'no');
       frame.addEventListener('load', function () {
-        if (live && live.src) wrap.classList.add('is-on');
-        pinToTop(frame);
+        wrap.classList.add('is-on');
+        pinToTop(frame, it.previewTop);
       });
       wrap.appendChild(frame);
-      live = { wrap: wrap, frame: frame, src: null };
-      return live;
+      it.frame.appendChild(wrap);
+      it.live = { wrap: wrap, frame: frame };
+      fitLive(it);
+      frame.src = it.preview;
+      return it.live;
     }
 
-    // Hold the cover on the hero. The embedded site is a real page and will
-    // happily scroll — from its own scripts, from a restored position, from a
-    // stray gesture — and a gallery cover showing section three of a site is
-    // just confusing. Same-origin, so this can be enforced from the inside.
-    function pinToTop(f) {
+    function dropLive(it) {
+      if (!it || !it.live) return;
+      if (it.live.wrap.parentNode) it.live.wrap.parentNode.removeChild(it.live.wrap);
+      it.live.frame.removeAttribute('src');
+      it.live = null;
+      it.liveOn = false;
+    }
+
+    // Called from update(), so it must do nothing on the vast majority of
+    // frames: it only acts when an item crosses in or out of view. Re-fitting
+    // a frame every frame means laying out a whole embedded site every frame,
+    // which is enough to saturate the main thread on its own.
+    function syncLive(i, visible) {
+      var it = items[i];
+      if (!it || !it.preview) return;
+      var want = liveAllowed() && visible;
+      if (want === !!it.liveOn) return;
+      it.liveOn = want;
+      if (want) makeLive(it); else dropLive(it);
+    }
+
+    // Hold the cover at one position. The embedded site is a real page and
+    // will happily scroll — from its own scripts, from a restored position,
+    // from a stray gesture — and a cover showing section three of a site is
+    // just confusing. `at` is normally 0, but a site whose hero only settles
+    // once a sticky stage pins needs to be held a little further down.
+    // Same-origin, so this can be enforced from the inside.
+    function pinToTop(f, at) {
+      var y = at || 0;
       var d;
       try { d = f.contentDocument; } catch (e) { return; }
       if (!d) return;
@@ -387,61 +420,33 @@
         (d.head || d.documentElement).appendChild(st);
       }
 
-      var top = function () {
-        if (d.documentElement.scrollTop) d.documentElement.scrollTop = 0;
-        if (d.body && d.body.scrollTop) d.body.scrollTop = 0;
+      var hold = function () {
+        if (d.documentElement.scrollTop !== y) d.documentElement.scrollTop = y;
+        if (d.body && d.body.scrollTop && d.body.scrollTop !== y) d.body.scrollTop = y;
       };
-      top();
+      hold();
       if (!f.__pinned) {
         f.__pinned = true;
-        d.addEventListener('scroll', top, true);
-        try { f.contentWindow.addEventListener('scroll', top, true); } catch (e) { /* ignore */ }
+        d.addEventListener('scroll', hold, true);
+        try { f.contentWindow.addEventListener('scroll', hold, true); } catch (e) { /* ignore */ }
       }
     }
 
+    // Fit the frame to the item: render at a real desktop width, scale down,
+    // and give it the item's own aspect so the site's hero fills the cover
+    // exactly rather than being cropped off-centre.
     function fitLive(it) {
-      if (!live || !it) return;
-      var k = it.node.offsetWidth / LIVE_W;
-      if (!k) return;
-      live.frame.style.width = LIVE_W + 'px';
-      live.frame.style.height = Math.round(it.node.offsetHeight / k) + 'px';
-      live.frame.style.transform = 'scale(' + k.toFixed(5) + ')';
+      if (!it || !it.live) return;
+      var w = it.node.offsetWidth, h = it.node.offsetHeight;
+      if (!w || !h) return;
+      var k = w / LIVE_W;
+      it.live.frame.style.width = LIVE_W + 'px';
+      it.live.frame.style.height = Math.round(h / k) + 'px';
+      it.live.frame.style.transform = 'scale(' + k.toFixed(5) + ')';
     }
 
     function clearLive() {
-      if (!live) return;
-      live.wrap.classList.remove('is-on');
-      if (live.wrap.parentNode) live.wrap.parentNode.removeChild(live.wrap);
-      live.frame.removeAttribute('src');
-      live.frame.__pinned = false;
-      live.src = null;
-    }
-
-    function setLive(index) {
-      var it = items[index];
-      if (!liveAllowed() || !it || !it.preview) { clearLive(); return; }
-      var L = ensureLive();
-      if (L.wrap.parentNode !== it.frame) it.frame.appendChild(L.wrap);
-      fitLive(it);
-      if (L.src !== it.preview) {
-        L.wrap.classList.remove('is-on');
-        L.src = it.preview;
-        L.frame.__pinned = false;   // a new document is on its way
-        L.frame.src = it.preview;
-      } else {
-        L.wrap.classList.add('is-on');
-        pinToTop(L.frame);          // snap back if it has drifted
-      }
-    }
-
-    // wait for the row to settle before loading anything
-    function scheduleLive(index) {
-      clearTimeout(liveTimer);
-      if (!liveAllowed()) return;
-      var it = items[index];
-      if (!it || !it.preview) { clearLive(); return; }
-      if (live && live.src !== it.preview) live.wrap.classList.remove('is-on');
-      liveTimer = setTimeout(function () { setLive(index); }, 450);
+      items.forEach(dropLive);
     }
 
     /* ---------- rAF loop with inertial lerp ---------- */
@@ -584,7 +589,7 @@
         measure();
         retarget();
         update(true);
-        if (liveAllowed()) fitLive(items[active]); else clearLive();
+        if (liveAllowed()) items.forEach(fitLive); else clearLive();
       }, 120);
     });
 

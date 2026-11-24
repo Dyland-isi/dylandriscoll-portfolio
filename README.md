@@ -66,19 +66,29 @@ into another origin.
   loops are cut to 24s since they play as silent backgrounds. 43MB becomes
   12MB with no visible difference at the size the preview renders. The
   originals are untouched in the Topwell repo.
-- mère stays a still capture. It is Shopify, there is no local source, and its
-  CDN blocks cross-origin loads.
+The Topwell copy is built from the Chinese edition of the site
+(`topwelldenim.com/us/?lang=zh`), which is server-rendered, not translated in
+the browser.
 
 The frame renders at 1440px and is scaled into the column, so you see the
 desktop layout rather than the mobile one. Below 768px it renders at the
 device's own width instead.
 
-The gallery does the same thing for whichever item is centred: one iframe
-exists at a time and moves between items, mounting 450ms after the row
-settles so nothing loads while you scrub. It is `pointer-events: none`, so
-dragging the row and clicking through to the project still work over the top
-of it. Items with no `preview` keep their cover image, and neither the mobile
-stack nor the reduced-motion row mounts a frame at all.
+The gallery does the same thing. A project with a `preview` gets a live frame
+while its item is anywhere in view, and loses it once the item is culled — so
+a video keeps playing until it actually leaves the screen rather than stopping
+whenever something else takes the centre. Mounting happens only on that
+crossing, never per frame: re-fitting a frame every frame means laying out a
+whole embedded site every frame, which will lock up the tab.
+
+The frame is `pointer-events: none`, so dragging the row and clicking through
+to the project still work over the top of it. Items with no `preview` keep
+their cover image, and neither the mobile stack nor the reduced-motion row
+mounts a frame at all.
+
+A gallery cover is held at one scroll position so it cannot drift off its
+hero. `previewTop` sets where: Interface uses 128 because its orb lives in a
+sticky stage with a `-128px` margin and only centres once that stage pins.
 
 **If either site changes, these copies do not.** Re-copy Interface, and re-run
 the Topwell build, when you want the preview to catch up.
