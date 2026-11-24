@@ -48,14 +48,35 @@ Everything lives in `js/data.js`. Add an object to `PROJECTS`:
 Order in the array is the order in the gallery. The discipline filter row and
 the `NN/NN` counter follow from the data; nothing else needs touching.
 
+## Live previews
+
+Interface and Topwell embed as real, scrollable pages on their project pages,
+served from this site's own origin (`assets/live/`). That matters: both sites
+send `Cross-Origin-Resource-Policy: same-origin` in production, so neither can
+be iframed from its public URL and neither will hotlink its own CSS or imagery
+into another origin.
+
+- `assets/live/interface/` is a straight copy of the Interface source, minus
+  `.git`, the deploy files and one unused video. It runs its real JS.
+- `assets/live/topwell/` is the server-rendered home page plus the assets it
+  needs, taken from `topwell-main/public/`. Videos (40MB) are left out and the
+  poster frames stand in; the locale modal and chat widget are hidden; nav
+  links point at the live site.
+- mère stays a still capture. It is Shopify, there is no local source, and its
+  CDN blocks cross-origin loads.
+
+The frame renders at 1440px and is scaled into the column, so you see the
+desktop layout rather than the mobile one. Below 768px it renders at the
+device's own width instead.
+
+**If either site changes, these copies do not.** Re-copy Interface, and re-run
+the Topwell build, when you want the preview to catch up.
+
 ## Still to replace
 
-- `SITE.email` is `hello@interfacecardiff.com` — change it if that is not the
-  address you want public
-- the Instagram link in `SITE.socials` is still `#`
-- the three site previews in `assets/web/` are 800×500 browser captures, so
-  they are soft on a high-DPI screen; swap for retina exports when you have them
 - years are all 2026; correct any that are wrong
+- the mère capture in `assets/web/` is an 800×500 browser screenshot, so it is
+  soft on a high-DPI screen
 
 ## Motion
 

@@ -540,6 +540,47 @@
 
     /* centre column */
     var media = el('div', 'project__media');
+
+    // A live, scrollable preview of the real site, served from this origin so
+    // the remote site's frame rules never apply.
+    if (p.preview) {
+      var fig = el('figure', 'preview');
+      var bar = el('div', 'preview__bar');
+      bar.appendChild(el('span', 'preview__dots'));
+      bar.appendChild(el('span', 'preview__url',
+        (p.link && p.link.label) || p.title));
+      var shell = el('div', 'preview__shell');
+      var frame = document.createElement('iframe');
+      frame.className = 'preview__frame';
+      frame.src = p.preview;
+      frame.loading = 'lazy';
+      frame.title = p.title + ' — live preview';
+      frame.setAttribute('scrolling', 'yes');
+      // the preview is Dylan's own page, but it stays sandboxed anyway
+      frame.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups');
+      shell.appendChild(frame);
+      fig.appendChild(bar);
+      fig.appendChild(shell);
+
+      // scale a 1440px-wide desktop render down into the column; on a phone
+      // that would be unreadable, so let the site use its own mobile layout
+      var fit = function () {
+        var w = shell.clientWidth;
+        if (!w) return;
+        var PREVIEW_W = mobileQuery.matches ? w : 1440;
+        var k = w / PREVIEW_W;
+        shell.style.setProperty('--preview-k', k.toFixed(5));
+        shell.style.setProperty('--preview-w', PREVIEW_W + 'px');
+        // make the logical height cover the shell once scaled down
+        shell.style.setProperty('--preview-h', Math.round(shell.clientHeight / k) + 'px');
+      };
+      window.addEventListener('resize', fit);
+      requestAnimationFrame(fit);
+      setTimeout(fit, 250);
+      fig.appendChild(el('figcaption', 'preview__cap', p.previewNote || 'Live preview — scroll inside the frame'));
+      media.appendChild(fig);
+    }
+
     (p.images || []).forEach(function (src, i) {
       var fig = el('figure');
       var img = el('img');

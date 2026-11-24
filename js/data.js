@@ -15,6 +15,8 @@
      description one short paragraph
      notes[]     { title, body } — small numbered annotations down the column
      link        optional { href, label } — a live site or a file to open
+     preview     optional path to an HTML page to embed as a live preview
+     previewNote optional caption under that preview
      credits     optional string for the right-hand meta column
 
    Only disciplines that actually have work in them appear in the filter row,
@@ -23,13 +25,13 @@
 
 const SITE = {
   wordmark: 'dylan driscoll',
-  // TODO replace with the address you want publicly listed
-  email: 'hello@interfacecardiff.com',
+  email: 'info@interfacecardiff.com',
   location: 'Cardiff, Wales',
   socials: [
     { label: 'interface', href: 'https://www.interfacecardiff.com' },
     { label: 'mère', href: 'https://xn--mre-6la.design' },
-    { label: 'instagram', href: '#' },
+    { label: 'instagram', href: 'https://www.instagram.com/interface_dev/' },
+    { label: 'linkedin', href: 'https://www.linkedin.com/in/dylan-driscoll' },
   ],
   about: {
     portrait: 'assets/about/field.jpg',
@@ -74,8 +76,10 @@ const PROJECTS = [
     role: 'Design, build, art direction',
     credits: 'Interface, Cardiff',
     cover: 'assets/web/interface-site.jpg',
-    images: ['assets/web/interface-site.jpg'],
+    images: [],
     link: { href: 'https://www.interfacecardiff.com', label: 'interfacecardiff.com' },
+    preview: 'assets/live/interface/index.html',
+    previewNote: 'Live preview — the real site, running here',
     description:
       'My own studio. Interface finds the bottleneck in a business and builds the system around it — websites, automation, AI agents and the infrastructure underneath. The site had to argue for that without sounding like every other agency.',
     notes: [
@@ -93,8 +97,10 @@ const PROJECTS = [
     role: 'Web design, build',
     credits: 'Topwell, Guangdong',
     cover: 'assets/web/topwell-site.jpg',
-    images: ['assets/web/topwell-site.jpg'],
+    images: [],
     link: { href: 'https://www.topwelldenim.com', label: 'topwelldenim.com' },
+    preview: 'assets/live/topwell/index.html',
+    previewNote: 'Live preview — the real page, running here',
     description:
       'A clothing manufacturer taking brands from first sample through to bulk production. The job was to make an opaque, intimidating process legible to founders placing their first order.',
     notes: [
@@ -112,10 +118,7 @@ const PROJECTS = [
     role: 'Brand, web design, build',
     credits: 'mère',
     cover: 'assets/web/mere-site.jpg',
-    images: [
-      'assets/web/mere-site.jpg',
-      'assets/mere/patch.webp',
-    ],
+    images: ['assets/web/mere-site.jpg', 'assets/mere/patch.webp'],
     link: { href: 'https://xn--mre-6la.design', label: 'mère.design' },
     description:
       'The storefront for my own garment label. Minimal, slow, and deliberately unlike a normal product grid — the entry is a single mark on a turning globe before the collection is shown at all.',

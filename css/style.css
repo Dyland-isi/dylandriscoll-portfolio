@@ -491,6 +491,71 @@ a { color: inherit; text-decoration: none; }
 .project__media figure { margin: 0; background: var(--bg-elev); }
 .project__media img { width: 100%; height: auto; }
 
+/* --- live site preview --- */
+.preview {
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+}
+
+.preview__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.preview__dots {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 8px;
+  background-image: radial-gradient(circle, var(--fg-faint) 3px, transparent 3.5px);
+  background-size: 12px 8px;
+  background-repeat: repeat-x;
+  opacity: 0.7;
+}
+
+.preview__url {
+  font-family: var(--mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.06em;
+  color: var(--fg-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preview__shell {
+  position: relative;
+  height: clamp(340px, 62vh, 680px);
+  overflow: hidden;
+  background: #fff;
+}
+
+/* The frame is laid out at a real desktop width and scaled down to fit the
+   column, so the site shows its desktop layout rather than its mobile one.
+   JS sets --preview-k and --preview-h from the column's measured width. */
+.preview__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--preview-w, 1440px);
+  height: var(--preview-h, 900px);
+  border: 0;
+  display: block;
+  transform: scale(var(--preview-k, 1));
+  transform-origin: 0 0;
+}
+
+.preview__cap {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--t-micro);
+  letter-spacing: var(--ls-micro);
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+
 .project__meta {
   position: sticky;
   top: calc(var(--pad-y) * 3 + 20px);
