@@ -1,3 +1,13 @@
+/* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
+   new picture). Without it, browsers keep showing the old file from cache.
+   The same value is on the css/js tags in each HTML page — keep them in step. */
+const ASSET_VERSION = '2';
+
+function asset(url) {
+  if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
+  return url + (url.includes('?') ? '&' : '?') + 'v=' + ASSET_VERSION;
+}
+
 /* ==================================================================
    main.js — rendering + the horizontal gallery motion engine.
    No framework, no build step. Loaded after js/data.js.
@@ -138,7 +148,7 @@
 
         var frame = el('div', 'item__frame');
         var img = el('img');
-        img.src = p.cover;
+        img.src = asset(p.cover);
         img.alt = p.title + ' — placeholder cover image';
         // Covers are eager: the row's geometry depends on their decoded width,
         // and a lazy image has no width until it scrolls in, which would make
@@ -383,7 +393,7 @@
       it.frame.appendChild(wrap);
       it.live = { wrap: wrap, frame: frame };
       fitLive(it);
-      frame.src = it.preview;
+      frame.src = asset(it.preview);
       return it.live;
     }
 
@@ -688,7 +698,7 @@
       var shell = el('div', 'preview__shell');
       var frame = document.createElement('iframe');
       frame.className = 'preview__frame';
-      frame.src = p.preview;
+      frame.src = asset(p.preview);
       frame.loading = 'lazy';
       frame.title = p.title + ' — live preview';
       frame.setAttribute('scrolling', 'yes');
@@ -720,7 +730,7 @@
     (p.images || []).forEach(function (src, i) {
       var fig = el('figure');
       var img = el('img');
-      img.src = src;
+      img.src = asset(src);
       img.alt = p.title + ' — placeholder image ' + (i + 1);
       img.loading = i === 0 ? 'eager' : 'lazy';
       img.decoding = 'async';
@@ -771,7 +781,7 @@
 
     var portrait = el('div', 'about__portrait');
     var img = el('img');
-    img.src = a.portrait;
+    img.src = asset(a.portrait);
     img.alt = 'Dylan Driscoll';
     portrait.appendChild(img);
 
