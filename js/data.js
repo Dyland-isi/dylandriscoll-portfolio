@@ -113,6 +113,53 @@ const PROJECTS = [
       { title: 'Reach', body: 'Regional routing so pricing, currency and shipping are right for the visitor before they ask.' },
     ],
   },
+  {
+    id: 'reach',
+    title: 'Interface Reach',
+    subtitle: 'Outbound CRM & AI prospecting',
+    discipline: 'software',
+    year: '2026',
+    role: 'Product design, build',
+    credits: 'Interface, Cardiff',
+    cover: 'assets/reach/dashboard.jpg',
+    images: [
+      'assets/reach/dashboard.jpg',
+      'assets/reach/pipeline.jpg',
+      'assets/reach/outreach.jpg',
+    ],
+    description:
+      'An AI-first outbound platform I built for my own studio and then kept using. You describe who you want to sell to in plain English; it finds matching companies, audits each one\u2019s web presence, scores the opportunity and drafts an email that references what is actually wrong with that company\u2019s site \u2014 not a template with a merge tag. Next.js and Supabase, running locally against the real pipeline.',
+    notes: [
+      { title: 'Premise', body: 'Existing tools optimise for volume: a thousand sprayed emails at a three percent reply rate. This one bets on precision \u2014 fewer companies, each one understood before it is contacted.' },
+      { title: 'Pipeline', body: 'One prompt moves through find, audit, score, draft, review and send. Nothing is sent without a human pass over it.' },
+      { title: 'Data', body: 'Five tables behind it. Scores, drafts and outcomes are append-only, so re-scoring under a new rubric adds a row instead of overwriting history \u2014 old scores stay comparable to the rubric that produced them.' },
+      { title: 'Interface', body: 'A dark console that stays quiet until it has something to say. Every figure on the dashboard recomputes against the product filter in the header rather than showing one company-wide roll-up.' },
+      { title: 'Honesty', body: 'The dashboard only shows numbers it can source. The AI flags and a human confirms \u2014 nothing is inferred into a metric.' },
+    ],
+  },
+  {
+    id: 'jarvis',
+    title: 'JARVIS',
+    subtitle: 'Local-first AI operating system',
+    discipline: 'software',
+    year: '2026',
+    role: 'Architecture, build',
+    credits: 'Personal project',
+    cover: 'assets/jarvis/status.jpg',
+    images: [
+      'assets/jarvis/status.jpg',
+    ],
+    description:
+      'A personal AI operating system that runs on my own machine: a CLI with persistent SQLite memory, twenty agents and eighty-seven tools across tasks, files, calendar, mail, GitHub and the Reach CRM. It is an MCP client, so any Model Context Protocol server becomes tools it can call.',
+    notes: [
+      { title: 'Brains', body: 'A provider chain rather than one model: a free hosted model first, a local Ollama model next, a plain rules engine last. Every downgrade is announced in the output instead of degrading quietly, and only the top tier may use tools.' },
+      { title: 'Memory', body: 'Everything persists in a local SQLite database \u2014 conversations, facts, tasks, projects. Over a thousand messages in, it can still answer what was decided about a project months ago.' },
+      { title: 'Boundaries', body: 'File access is limited to folders you name, and three limits cannot be configured: paths are resolved and contained, credential files are refused by name whatever the roots, and there is no delete tool.' },
+      { title: 'Trust tiers', body: 'Third-party MCP tools default to asking first. Anything that reaches outside \u2014 sending, publishing, creating an event others can see \u2014 sits in an external tier that is off by default.' },
+      { title: 'Surfaces', body: 'The CLI is the real interface, with a browser UI, a native macOS build and an iOS companion sharing the same core.' },
+    ],
+  },
+
   /* ---------------- fashion design ---------------- */
   {
     id: 'mere-denim',

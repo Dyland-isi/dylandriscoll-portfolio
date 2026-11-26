@@ -252,16 +252,14 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
 }
 
-/* staggered heights, cycling. The matching vertical offsets live in
-   STAGGER in js/main.js, because the 3D layout positions items itself. */
-/* Capped so the caption, which hangs below the centred item, still clears the
-   counter at the bottom of the screen. Above about 52vh it does not. */
-.item:nth-child(6n + 1) { --item-h: 46vh; }
-.item:nth-child(6n + 2) { --item-h: 50vh; }
-.item:nth-child(6n + 3) { --item-h: 40vh; }
-.item:nth-child(6n + 4) { --item-h: 48vh; }
-.item:nth-child(6n + 5) { --item-h: 43vh; }
-.item:nth-child(6n + 6) { --item-h: 49vh; }
+/* One height for every item in the row. Covers differ wildly in aspect — a
+   3:4 garment shot next to a 16:10 site screenshot — and cycling the height
+   on top of that made the portrait ones read as an afterthought. The rhythm
+   comes from the vertical offsets in STAGGER (js/main.js) and from the
+   natural width differences instead.
+   Capped: the caption hangs below the centred item and stops clearing the
+   counter at the bottom of the screen above about 52vh. */
+.item { --item-h: 50vh; }
 
 /* ---- 3D carousel layout (default: pointer, wide, motion allowed) ----
    Items sit on a cylinder around a vertical axis behind the screen. JS places

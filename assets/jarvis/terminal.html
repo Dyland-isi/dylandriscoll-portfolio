@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>jarvis status</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #0a0a0b;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  }
+  .win {
+    width: 100%; height: 100%;
+    background: #0e0e10;
+    border: 1px solid #1d1d20;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 40px 120px rgba(0,0,0,.7);
+  }
+  .bar {
+    height: 34px; display: flex; align-items: center; gap: 8px;
+    padding: 0 14px; background: #141417; border-bottom: 1px solid #1d1d20;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #2a2a2e; }
+  .bar span { margin-left: 10px; font-size: 11px; letter-spacing: .08em; color: #55555c; text-transform: uppercase; }
+  pre {
+    margin: 0; padding: 30px 36px 34px;
+    font-size: 16px; line-height: 1.72; color: #c9c9ce; white-space: pre;
+  }
+  .k { color: #6a6a72; }
+  .v { color: #f2f2f5; }
+  .box { color: #3a3a40; }
+  .hd { color: #ffffff; letter-spacing: .34em; }
+  .mut { color: #5a5a62; }
+</style></head>
+<body>
+  <div class="win">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>jarvis status</span></div>
+<pre><span class="box">┌───────────────────────────────┐</span>
+<span class="box">│</span>            <span class="hd">JARVIS</span>             <span class="box">│</span>
+<span class="box">└───────────────────────────────┘</span>
+
+  <span class="k">brain</span>         <span class="v">nvidia/nemotron-3-ultra-550b-a55b:free</span> <span class="mut">(hosted)</span> → <span class="v">qwen2.5:3b</span> <span class="mut">(local)</span> → <span class="mut">rules</span>
+  <span class="k">effort</span>        <span class="v">medium</span>
+  <span class="k">max tokens</span>    <span class="v">32,000</span>
+  <span class="k">database</span>      <span class="mut">~/Library/Application Support/JARVIS/jarvis.db</span>
+  <span class="k">tools</span>         <span class="v">87</span>
+  <span class="k">agents</span>        <span class="v">ReachAgent, MemoryAgent, ProfileAgent, TaskAgent, PeopleAgent,</span>
+                <span class="v">DocumentsAgent, DelegationAgent, AutonomyAgent, ObsidianAgent,</span>
+                <span class="v">VaultAgent, InterfaceAgent, FilesAgent, SystemAgent, LaunchAgent,</span>
+                <span class="v">CalendarAgent, GmailAgent, TelegramAgent, OutreachAgent,</span>
+                <span class="v">BrowserAgent, MarketingAgent</span>
+  <span class="k">messages</span>      <span class="v">1,312</span>
+
+  <span class="k">Recent conversations</span>
+  <span class="mut">#18</span>   <span class="v">Have we already contacted Guangdong LETIAN Play…</span>   <span class="mut">2 msgs</span>
+  <span class="mut">#17</span>   <span class="v">Check the CRM: who is due an outreach email in …</span>   <span class="mut">2 msgs</span>
+  <span class="mut">#14</span>   <span class="v">In one sentence: what is Interface Reach for?</span>      <span class="mut">2 msgs</span>
+</pre>
+  </div>
+</body></html>
