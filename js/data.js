@@ -125,7 +125,6 @@ const PROJECTS = [
     images: [
       'assets/reach/outreach.jpg',
       'assets/reach/pipeline.jpg',
-      'assets/reach/dashboard.jpg',
     ],
     description:
       'An AI-first outbound platform I built for my own studio and then kept using. You describe who you want to sell to in plain English; it finds matching companies, audits each one\u2019s web presence, scores the opportunity and drafts an email that references what is actually wrong with that company\u2019s site \u2014 not a template with a merge tag. Next.js and Supabase, running locally against the real pipeline.',
