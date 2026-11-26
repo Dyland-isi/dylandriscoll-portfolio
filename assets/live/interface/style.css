@@ -146,12 +146,14 @@ header.site-head {
   max-width: 1440px; margin: 0 auto;
   display: flex; justify-content: space-between; align-items: center;
   padding: 9px 12px 9px 22px;
-  /* Dark matte glass, same family as every button — not the light,
-     bright-bordered chrome from earlier passes. */
-  background: rgba(20,20,22,0.6);
+  /* Dark matte, same family as every button. At 0.6 the white hero came
+     straight through and the rail read as a flat grey slab rather than a
+     solid object; it is near-opaque now. The blur stays so content passing
+     underneath softens at the edges instead of cutting hard against it. */
+  background: rgba(20,20,22,0.96);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid var(--btn-border);
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 999px;
   box-shadow: 0 1px 2px rgba(0,0,0,0.25), 0 20px 40px -14px rgba(0,0,0,0.5);
   font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.02em;
@@ -199,9 +201,10 @@ header.site-head nav .nav-item.open .nav-trigger svg { transform: rotate(180deg)
 header.site-head nav .nav-menu {
   position: absolute; top: calc(100% + 12px); left: 50%;
   min-width: 300px; padding: 8px; display: flex; flex-direction: column; gap: 2px;
-  background: rgba(20,20,22,0.86);
+  /* matched to the rail it drops out of */
+  background: rgba(20,20,22,0.96);
   backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid var(--btn-border); border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 18px;
   box-shadow: 0 1px 2px rgba(0,0,0,0.25), 0 24px 48px -16px rgba(0,0,0,0.55);
   opacity: 0; visibility: hidden; transform: translate(-50%, 6px);
   transition: opacity .18s ease, transform .18s ease, visibility .18s;
