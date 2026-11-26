@@ -155,11 +155,6 @@ const PROJECTS = [
       'assets/ty-nant/03.jpg',
       'assets/ty-nant/04.jpg',
       'assets/ty-nant/05.jpg',
-      'assets/ty-nant/06.jpg',
-      'assets/ty-nant/07.jpg',
-      'assets/ty-nant/08.jpg',
-      'assets/ty-nant/09.jpg',
-      'assets/ty-nant/10.jpg',
     ],
     link: { href: 'assets/ty-nant/deck.pdf', label: 'Full deck (PDF)' },
     description:
