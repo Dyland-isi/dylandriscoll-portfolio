@@ -143,11 +143,11 @@ const PROJECTS = [
   {
     id: 'ty-nant',
     title: 'Tŷ Nant',
-    subtitle: 'Trade campaign concept',
+    subtitle: '90-day commercial growth proposal',
     discipline: 'marketing',
     year: '2026',
     role: 'Strategy, art direction',
-    credits: 'Independent concept',
+    credits: 'Interface Cardiff',
     cover: 'assets/ty-nant/01.jpg',
     images: [
       'assets/ty-nant/01.jpg',
@@ -158,12 +158,12 @@ const PROJECTS = [
     ],
     link: { href: 'assets/ty-nant/deck.pdf', label: 'Full deck (PDF)' },
     description:
-      'A self-directed concept, not commissioned work. A trade campaign taking Tŷ Nant — Welsh mineral water in the Ross Lovegrove bottle — to independent hotels and restaurants, from the poster through to the CRM pipeline behind it.',
+      'A 90-day partnership proposed by Interface Cardiff to Tŷ Nant — Welsh mineral water in the Ross Lovegrove bottle. The brief: build a wholesale pipeline and strengthen how the brand shows up online, from the trade routes on the website through to the paid media, daily outreach and CRM behind them. £3,000 a month in fees against £1,800 a month in suggested media.',
     notes: [
-      { title: 'Premise', body: 'A place at the table. The bottle is already a design object; the campaign turns that into a trial order.' },
-      { title: 'Funnel', body: 'One sample request form serving paid search, organic and cold email, so channels can be compared honestly.' },
-      { title: 'Pilot', body: 'A 90-day search test with a decision at the end: expand only where demand and contribution support it.' },
-      { title: 'Caveat', body: 'The projections in the deck are modelled, not measured. It is a concept piece and says so on every page.' },
+      { title: 'Commerce', body: 'Two trade routes through the site: a wholesale checkout with case pricing, volume breaks and repeat orders, and a trade-pricing request for bespoke orders, distribution and stockist applications.' },
+      { title: 'Demand', body: '£60 a day of media across Google Search, Meta prospecting and retargeting, running alongside daily outreach to hotels, restaurants, sports facilities, wholesale buyers and vending operators — all tracked in one CRM.' },
+      { title: 'Art direction', body: 'A modest lift in creative investment: studio visuals, Blender-made ads, ecommerce product photography and editorial campaign work, used across the website, paid, organic and email.' },
+      { title: 'Numbers', body: 'Three illustrative first-order scenarios — £1,000, £4,500 and £12,000 a month at 10–20% conversion. Modelled, not measured, and they exclude repeat revenue and costs. The deck says so on the page.' },
     ],
   },
 ];
