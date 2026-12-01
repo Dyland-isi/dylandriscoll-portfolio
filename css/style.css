@@ -873,9 +873,11 @@ a { color: inherit; text-decoration: none; }
     scroll-behavior: auto !important;
   }
 
+  /* Not natively scrolled any more: the row wraps, and a native scroller
+     has an end to hit. JS positions the items; reduced motion is honoured
+     by dropping the easing, the 3D and the reveal, not by stopping dead. */
   .viewport {
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: hidden;
     touch-action: auto;
     cursor: default;
   }
@@ -887,7 +889,7 @@ a { color: inherit; text-decoration: none; }
     padding-right: var(--pad-x);
   }
 
-  .item { transform: none !important; }
+  .item { transition: none; }
 
   .item__frame {
     opacity: 1 !important;

@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '8';
+const ASSET_VERSION = '9';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -209,6 +209,10 @@ function asset(url) {
 
     /* ---------- measurement ---------- */
     function is3D() { return !mobileQuery.matches && !reduceMotion.matches; }
+    // Looping is about the row being endless, not about the 3D drawing of
+    // it. Reduced motion gets the flat row and no easing, but it still
+    // wraps — only the stacked phone layout has a real start and end.
+    function loops() { return !mobileQuery.matches; }
 
     function measure() {
       var vw = viewport.clientWidth;
@@ -220,10 +224,13 @@ function asset(url) {
           it.width = it.node.offsetWidth;
           it.center = it.node.offsetLeft + it.width / 2;
         });
-        if (!items.length) { minOffset = maxOffset = 0; return; }
+        if (!items.length) { minOffset = maxOffset = loopWidth = 0; return; }
         minOffset = items[0].center - vw / 2;
         maxOffset = items[items.length - 1].center - vw / 2;
         if (maxOffset < minOffset) maxOffset = minOffset;
+        // one full revolution of the flat row, so it can wrap as well
+        var last = items[items.length - 1];
+        loopWidth = last.node.offsetLeft + last.width + GAP;
         return;
       }
 
@@ -259,9 +266,7 @@ function asset(url) {
 
       // In the stacked (mobile) and reduced-motion layouts CSS owns the layout
       // entirely; "the middle" is then read off the native scroll position.
-      var base = mobileQuery.matches ? 0
-        : reduceMotion.matches ? viewport.scrollLeft
-        : offset;
+      var base = mobileQuery.matches ? 0 : offset;
 
       if (!spatial) track.style.transform = '';
 
@@ -269,11 +274,21 @@ function asset(url) {
         var it = items[i];
 
         if (!spatial) {
-          var dFlat = Math.abs(it.center - base - vw / 2);
-          if (dFlat < bestD) { bestD = dFlat; best = i; }
           it.node.style.opacity = '';
-          it.node.style.transform = '';
           it.node.style.visibility = '';
+          if (!loops()) {
+            // stacked phone layout: CSS owns everything
+            var dFlat = Math.abs(it.center - base - vw / 2);
+            if (dFlat < bestD) { bestD = dFlat; best = i; }
+            it.node.style.transform = '';
+            continue;
+          }
+          // flat but endless: slide each item to its wrapped position
+          var relFlat = wrapRel(it.center - base - vw / 2, loopWidth);
+          var dF = Math.abs(relFlat);
+          if (dF < bestD) { bestD = dF; best = i; }
+          it.node.style.transform =
+            'translate3d(' + (relFlat + vw / 2 - it.center).toFixed(2) + 'px,0,0)';
           continue;
         }
 
@@ -347,10 +362,7 @@ function asset(url) {
       }
 
       var progress;
-      if (reduceMotion.matches && !mobileQuery.matches) {
-        var scrollSpan = viewport.scrollWidth - viewport.clientWidth;
-        progress = scrollSpan > 0 ? viewport.scrollLeft / scrollSpan : 0;
-      } else if (spatial && loopWidth > 0) {
+      if (loops() && loopWidth > 0) {
         // the row loops, so the rail shows position within one revolution
         var start = items.length ? items[0].center - vw / 2 : 0;
         progress = (((offset - start) % loopWidth) + loopWidth) % loopWidth / loopWidth;
@@ -486,15 +498,15 @@ function asset(url) {
     }
 
     function setTarget(v) {
-      // the 3D row loops, so it is never clamped
-      target = is3D() ? v : clamp(v, minOffset, maxOffset);
+      // a looping row is never clamped; clamping is what makes a row stop dead
+      target = loops() ? v : clamp(v, minOffset, maxOffset);
       kick();
     }
 
     function goTo(index) {
       if (!items.length) return;
       var vw = viewport.clientWidth;
-      if (!is3D()) {
+      if (!loops()) {
         targetIndex = clamp(index, 0, items.length - 1);
         setTarget(items[targetIndex].center - vw / 2);
         return;
@@ -511,7 +523,7 @@ function asset(url) {
     function retarget() {
       if (targetIndex == null || !items[targetIndex]) return;
       var vw = viewport.clientWidth;
-      if (is3D()) {
+      if (loops()) {
         target += wrapRel(items[targetIndex].center - vw / 2 - target, loopWidth);
       } else {
         target = clamp(items[targetIndex].center - vw / 2, minOffset, maxOffset);
@@ -521,7 +533,7 @@ function asset(url) {
 
     /* ---------- input: wheel / trackpad ---------- */
     viewport.addEventListener('wheel', function (e) {
-      if (mobileQuery.matches || reduceMotion.matches) return;
+      if (!loops()) return;
       // vertical wheel drives horizontal movement; honour real horizontal input too
       var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (!delta) return;
@@ -578,7 +590,7 @@ function asset(url) {
 
     /* ---------- input: keyboard ---------- */
     document.addEventListener('keydown', function (e) {
-      if (mobileQuery.matches || reduceMotion.matches) return;
+      if (!loops()) return;
       var tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea') return;
       var from = targetIndex == null ? active : targetIndex;
