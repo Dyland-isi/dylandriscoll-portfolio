@@ -124,6 +124,9 @@ const PROJECTS = [
     role: 'Product design, build',
     credits: 'Interface, Cardiff',
     cover: 'assets/reach/native.jpg',
+    preview: 'assets/live/reach/index.html',
+    previewFit: 'native',
+    previewNote: 'The running app, captured \u2014 scroll inside the frame',
     images: [
       'assets/reach/native.jpg',
       'assets/reach/outreach.jpg',

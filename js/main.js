@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '9';
+const ASSET_VERSION = '12';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -710,7 +710,10 @@ function asset(url) {
       var fit = function () {
         var w = shell.clientWidth;
         if (!w) return;
-        var PREVIEW_W = mobileQuery.matches ? w : 1440;
+        // A CSS-scaled iframe breaks compositing for a backdrop-filter UI —
+        // the Reach capture is all glass and came out blank. Those render at
+        // the column's own width instead of a scaled-down desktop render.
+        var PREVIEW_W = (mobileQuery.matches || p.previewFit === 'native') ? w : 1440;
         var k = w / PREVIEW_W;
         shell.style.setProperty('--preview-k', k.toFixed(5));
         shell.style.setProperty('--preview-w', PREVIEW_W + 'px');
