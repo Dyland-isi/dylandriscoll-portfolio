@@ -61,6 +61,7 @@ const SITE = {
 // label for each discipline key; only the ones in use are shown
 const DISCIPLINES = {
   all: 'all',
+  cv: 'cv',
   software: 'software & web',
   fashion: 'fashion',
   graphic: 'graphic',
@@ -162,30 +163,6 @@ const PROJECTS = [
   },
 
   /* ---------------- fashion design ---------------- */
-  {
-    id: 'mere-denim',
-    title: 'mère Denim',
-    subtitle: 'Wide-leg denim',
-    discipline: 'fashion',
-    year: '2026',
-    role: 'Design, development, production',
-    credits: 'mère',
-    cover: 'assets/mere/jeans-back.jpg',
-    images: [
-      'assets/mere/jeans-front.webp',
-      'assets/mere/jeans-back.jpg',
-      'assets/mere/patch.webp',
-    ],
-    link: { href: 'https://xn--mre-6la.design', label: 'Shop mère' },
-    description:
-      'A wide-leg jean in raw indigo with contrast topstitch. The detailing is where the label lives — a koi embroidery on the back right pocket and a printed leather patch at the waistband.',
-    notes: [
-      { title: 'Fabric', body: 'Raw indigo denim, unwashed, so it takes its fades from whoever wears it rather than from a laundry.' },
-      { title: 'Cut', body: 'A high waist and a full, straight leg that holds its shape through the knee instead of tapering.' },
-      { title: 'Detail', body: 'Koi embroidered in faded rose on the back pocket; the patch is a printed texture rather than a stamped logo.' },
-      { title: 'Stitch', body: 'Gold-yellow topstitch throughout, left deliberately heavy against the dark indigo.' },
-    ],
-  },
 
   {
     id: 'mere-art-direction',
@@ -195,7 +172,7 @@ const PROJECTS = [
     year: '2026',
     role: 'Art direction, photography, layout',
     credits: 'm\u00e8re',
-    cover: 'assets/mere-ad/03.jpg',
+    cover: 'assets/mere-ad/02.jpg',
     images: [
       'assets/mere-ad/01.jpg',
       'assets/mere-ad/02.jpg',
@@ -265,5 +242,19 @@ const PROJECTS = [
       { title: 'Ninety days', body: 'Review accounts and agree the pilot; launch outreach and creative tests, tracking samples and first orders in the CRM; then review reorders, qualified enquiries and acquisition costs and agree the next stage.' },
       { title: 'Caveat', body: 'The revenue ranges are illustrative \u2014 enquiries \u00d7 conversion \u00d7 first-order value, excluding repeat orders and costs. The audiences are proposed, to test with the sales team against existing distribution and margins. The document says so on the page.' },
     ],
+  },
+  /* ---------------- cv ---------------- */
+  {
+    id: 'cv',
+    title: 'Curriculum vitae',
+    subtitle: 'Dylan Driscoll',
+    discipline: 'cv',
+    year: '2026',
+    cover: 'assets/docs/cv-01.jpg',
+    images: [
+      'assets/docs/cv-01.jpg',
+      'assets/docs/cv-02.jpg',
+    ],
+    link: { href: 'assets/docs/dylan-driscoll-cv.pdf', label: 'Download (PDF)' },
   },
 ];

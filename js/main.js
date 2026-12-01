@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '7';
+const ASSET_VERSION = '8';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -659,7 +659,6 @@ function asset(url) {
 
     aside.appendChild(el('h1', 'project__title', p.title));
     aside.appendChild(el('p', 'project__sub', p.subtitle));
-    aside.appendChild(el('p', 'project__desc', p.description));
 
     if (p.link && p.link.href) {
       var ext = /^https?:/i.test(p.link.href);
@@ -668,20 +667,6 @@ function asset(url) {
       if (ext) { visit.target = '_blank'; visit.rel = 'noopener noreferrer'; }
       visit.appendChild(el('span', 'project__link-arrow', ext ? '↗' : '↓'));
       aside.appendChild(visit);
-    }
-
-    if (p.notes && p.notes.length) {
-      var ol = el('ol', 'notes');
-      p.notes.forEach(function (n, i) {
-        var li = el('li', 'note');
-        li.appendChild(el('span', 'note__num', pad(i + 1)));
-        var body = el('div');
-        body.appendChild(el('h2', 'note__title', n.title));
-        body.appendChild(el('p', 'note__body', n.body));
-        li.appendChild(body);
-        ol.appendChild(li);
-      });
-      aside.appendChild(ol);
     }
 
     /* centre column */
@@ -738,24 +723,8 @@ function asset(url) {
       media.appendChild(fig);
     });
 
-    /* right column */
-    var metaCol = el('dl', 'project__meta');
-    [
-      ['role', p.role],
-      ['discipline', DISCIPLINES[p.discipline] || p.discipline],
-      ['year', p.year],
-      ['credits', p.credits],
-    ].forEach(function (pair) {
-      if (!pair[1]) return;
-      var d = el('div', 'meta-pair');
-      d.appendChild(el('dt', null, pair[0]));
-      d.appendChild(el('dd', null, pair[1]));
-      metaCol.appendChild(d);
-    });
-
     root.appendChild(aside);
     root.appendChild(media);
-    root.appendChild(metaCol);
 
     /* prev / next */
     var idx = PROJECTS.indexOf(p);
