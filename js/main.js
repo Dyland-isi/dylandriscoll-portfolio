@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '12';
+const ASSET_VERSION = '14';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -102,6 +102,7 @@ function asset(url) {
     var dragStartX = 0;
     var dragStartTarget = 0;
     var targetIndex = null;  // set when snapping to a specific item (keys, focus)
+    var moving = false;      // the row is still travelling toward target
 
     /* ---------- filters ---------- */
     // only offer disciplines that actually have work in them
@@ -424,7 +425,11 @@ function asset(url) {
     function syncLive(i, visible) {
       var it = items[i];
       if (!it || !it.preview) return;
-      var want = liveAllowed() && visible;
+      // Mounting a preview means a whole real page — stylesheets, video, a
+      // backdrop-filter UI — parsing and painting in one frame. Doing that
+      // mid-scroll is what made the row stall a second or two in. Nothing
+      // mounts while the row is still moving; they come in once it settles.
+      var want = liveAllowed() && visible && !moving;
       if (want === !!it.liveOn) return;
       it.liveOn = want;
       if (want) makeLive(it); else dropLive(it);
@@ -484,10 +489,12 @@ function asset(url) {
       var diff = target - offset;
       if (Math.abs(diff) < 0.08) {
         offset = target;
-        update();
+        moving = false;
+        update();   // settled: this pass is what mounts the centred preview
         raf = null;
         return;
       }
+      moving = true;
       offset += diff * EASE;
       update();
       raf = requestAnimationFrame(tick);
@@ -532,7 +539,11 @@ function asset(url) {
     }
 
     /* ---------- input: wheel / trackpad ---------- */
-    viewport.addEventListener('wheel', function (e) {
+    // On the document, not the viewport: over an item the wheel was reaching
+    // the embedded preview instead, and that page is pinned to the top, so
+    // the gesture went nowhere and the row looked frozen. The gallery page
+    // does not scroll, so nothing else wants these events.
+    document.addEventListener('wheel', function (e) {
       if (!loops()) return;
       // vertical wheel drives horizontal movement; honour real horizontal input too
       var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
