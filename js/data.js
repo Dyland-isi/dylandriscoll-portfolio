@@ -40,6 +40,7 @@ const SITE = {
     intro: 'Hi, I’m Dylan.',
     bio: 'I’m a multidisciplinary designer working across software, fashion, graphic design and brand marketing. Most of my time goes into product and web design — interfaces, design systems and the small motion details that make a screen feel considered. The rest goes into garments, printed matter and campaigns, which keep the digital work honest.',
     bio2: 'I run Interface in Cardiff, building the digital systems behind other people’s businesses, and mère, my own garment label. Currently taking on selected freelance and collaboration work.',
+    cv: { href: 'assets/docs/dylan-driscoll-cv.pdf', label: 'Curriculum vitae (PDF)' },
     meta: [
       { label: 'based in', value: 'Cardiff, Wales' },
       { label: 'focus', value: 'Software & web design' },
@@ -121,8 +122,9 @@ const PROJECTS = [
     year: '2026',
     role: 'Product design, build',
     credits: 'Interface, Cardiff',
-    cover: 'assets/reach/outreach.jpg',
+    cover: 'assets/reach/native.jpg',
     images: [
+      'assets/reach/native.jpg',
       'assets/reach/outreach.jpg',
       'assets/reach/pipeline.jpg',
     ],
@@ -137,25 +139,25 @@ const PROJECTS = [
     ],
   },
   {
-    id: 'jarvis',
-    title: 'JARVIS',
-    subtitle: 'Local-first AI operating system',
+    id: 'interface-os',
+    title: 'Interface OS',
+    subtitle: 'AI operating system',
     discipline: 'software',
     year: '2026',
-    role: 'Architecture, build',
-    credits: 'Personal project',
-    cover: 'assets/jarvis/status.jpg',
+    role: 'Architecture, product design, build',
+    credits: 'Interface, Cardiff',
+    cover: 'assets/interface-os/app.jpg',
     images: [
-      'assets/jarvis/status.jpg',
+      'assets/interface-os/app.jpg',
     ],
     description:
-      'A personal AI operating system that runs on my own machine: a CLI with persistent SQLite memory, twenty agents and eighty-seven tools across tasks, files, calendar, mail, GitHub and the Reach CRM. It is an MCP client, so any Model Context Protocol server becomes tools it can call.',
+      'A native macOS operating layer for running the studio. Five agents \u2014 Analyst, Creative, Developer, Operator, Research \u2014 sit behind one ask-anything bar; underneath is the pipeline that turns a contact list and a piece of copy into queued outreach. It grew out of JARVIS, the CLI that still runs beneath it: persistent SQLite memory, eighty-seven tools, and an MCP client so any Model Context Protocol server becomes something it can call.',
     notes: [
-      { title: 'Brains', body: 'A provider chain rather than one model: a free hosted model first, a local Ollama model next, a plain rules engine last. Every downgrade is announced in the output instead of degrading quietly, and only the top tier may use tools.' },
-      { title: 'Memory', body: 'Everything persists in a local SQLite database \u2014 conversations, facts, tasks, projects. Over a thousand messages in, it can still answer what was decided about a project months ago.' },
+      { title: 'Agents', body: 'You ask in the bar and the right agent picks it up, or you open one and talk to it directly. Each has a stated remit rather than a personality \u2014 Research finds and qualifies leads and reports back; it never queues or sends anything itself.' },
+      { title: 'Approval', body: 'Anything that reaches the outside world waits. `outreach_send_live` sends real cold emails to real companies, so it sits in a Needs your approval card with ALLOW and DENY, and pushes to Telegram when nobody is at the machine.' },
+      { title: 'Brains', body: 'A provider chain, not one model: a free hosted model first, a local Ollama model next, a plain rules engine last. Every downgrade is announced in the output instead of degrading quietly, and only the top tier may use tools.' },
       { title: 'Boundaries', body: 'File access is limited to folders you name, and three limits cannot be configured: paths are resolved and contained, credential files are refused by name whatever the roots, and there is no delete tool.' },
-      { title: 'Trust tiers', body: 'Third-party MCP tools default to asking first. Anything that reaches outside \u2014 sending, publishing, creating an event others can see \u2014 sits in an external tier that is off by default.' },
-      { title: 'Surfaces', body: 'The CLI is the real interface, with a browser UI, a native macOS build and an iOS companion sharing the same core.' },
+      { title: 'Surface', body: 'Real macOS glass over the desktop, panels you drag to rearrange and resize, and a double-click on empty space for a note. The window is the workspace rather than a chrome around a web view.' },
     ],
   },
 
@@ -185,15 +187,66 @@ const PROJECTS = [
     ],
   },
 
+  {
+    id: 'mere-art-direction',
+    title: 'Born Upstream',
+    subtitle: 'Season One campaign art direction',
+    discipline: 'fashion',
+    year: '2026',
+    role: 'Art direction, photography, layout',
+    credits: 'm\u00e8re',
+    cover: 'assets/mere-ad/03.jpg',
+    images: [
+      'assets/mere-ad/01.jpg',
+      'assets/mere-ad/02.jpg',
+      'assets/mere-ad/03.jpg',
+      'assets/mere-ad/04.jpg',
+      'assets/mere-ad/05.jpg',
+      'assets/mere-ad/06.jpg',
+      'assets/mere-ad/07.jpg',
+      'assets/mere-ad/08.jpg',
+    ],
+    link: { href: 'assets/mere-ad/deck.pdf', label: 'Full series (PDF)' },
+    description:
+      'The art direction for m\u00e8re\u2019s first season. Every garment is named after a river and photographed twice \u2014 once in the water it was named for, once on a bare cyclorama \u2014 with the same unwashed pair running through both. Nothing was styled between them.',
+    notes: [
+      { title: 'Rule', body: 'Two frames per garment, location and studio, no restyling in between. The repetition is the format: the same jean, the same day, two completely different kinds of light.' },
+      { title: 'Patch', body: 'The leather patch prints a photograph of the riverbank itself rather than an illustration of one. Every pair carries its location on the waistband, under the belt loop, where only the wearer ever sees it.' },
+      { title: 'Grid', body: 'An experimental grid running across the series \u2014 images set hard to a baseline with the captions small and low, so the garment carries the page instead of the typography.' },
+    ],
+  },
+
+  /* ---------------- graphic design ---------------- */
+  {
+    id: 'ftn-sounds',
+    title: 'Sonic Architecture',
+    subtitle: 'Record sleeve \u2014 FTN Sounds',
+    discipline: 'graphic',
+    year: '2026',
+    role: 'Design, art direction',
+    credits: 'FTN Sounds',
+    cover: 'assets/ftn/sleeve.jpg',
+    images: [
+      'assets/ftn/sleeve.jpg',
+    ],
+    description:
+      'A sleeve for Electronic Excursions on FTN Sounds. A photographed fabric surface, ridged and shot close enough to lose its scale, with hard black rectangles cut into it \u2014 the architecture of the title, placed rather than drawn.',
+    notes: [
+      { title: 'Image', body: 'Teal shot off real material instead of rendered. Keeping the moir\u00e9 and the dust in rather than retouching them out is what stops it reading as a gradient.' },
+      { title: 'Type', body: 'A wide, light sans across the top in two weights, letterspaced and set against the sleeve rather than over the image \u2014 the record label sits alone in the bottom corner.' },
+      { title: 'Format', body: 'Built square for a 12-inch sleeve, with the image inset so the grey board frames it on all four sides.' },
+    ],
+  },
+
   /* ---------------- marketing ---------------- */
   {
     id: 'ty-nant',
-    title: 'Tŷ Nant',
-    subtitle: '90-day commercial growth proposal',
+    title: 'T\u0177 Nant',
+    subtitle: 'Marketing application',
     discipline: 'marketing',
     year: '2026',
     role: 'Strategy, art direction',
-    credits: 'Interface Cardiff',
+    credits: 'Personal application',
     cover: 'assets/ty-nant/01.jpg',
     images: [
       'assets/ty-nant/01.jpg',
@@ -202,14 +255,15 @@ const PROJECTS = [
       'assets/ty-nant/04.jpg',
       'assets/ty-nant/05.jpg',
     ],
-    link: { href: 'assets/ty-nant/deck.pdf', label: 'Full deck (PDF)' },
+    link: { href: 'assets/ty-nant/deck.pdf', label: 'Full document (PDF)' },
     description:
-      'A 90-day partnership proposed by Interface Cardiff to Tŷ Nant — Welsh mineral water in the Ross Lovegrove bottle. The brief: build a wholesale pipeline and strengthen how the brand shows up online, from the trade routes on the website through to the paid media, daily outreach and CRM behind them. £3,000 a month in fees against £1,800 a month in suggested media.',
+      'Applying for a full-time marketing role at T\u0177 Nant by doing the work first \u2014 a plan for greater visibility and commercial growth, written for a Welsh brand I have admired for years. It starts with the original Ross Lovegrove bottle and extends across the range.',
     notes: [
-      { title: 'Commerce', body: 'Two trade routes through the site: a wholesale checkout with case pricing, volume breaks and repeat orders, and a trade-pricing request for bespoke orders, distribution and stockist applications.' },
-      { title: 'Demand', body: '£60 a day of media across Google Search, Meta prospecting and retargeting, running alongside daily outreach to hotels, restaurants, sports facilities, wholesale buyers and vending operators — all tracked in one CRM.' },
-      { title: 'Art direction', body: 'A modest lift in creative investment: studio visuals, Blender-made ads, ecommerce product photography and editorial campaign work, used across the website, paid, organic and email.' },
-      { title: 'Numbers', body: 'Three illustrative first-order scenarios — £1,000, £4,500 and £12,000 a month at 10–20% conversion. Modelled, not measured, and they exclude repeat revenue and costs. The deck says so on the page.' },
+      { title: 'Premise', body: 'I see the Lovegrove bottle less often in the shops I visit. The opening move is a retail pilot with independent shops and regional wholesalers in South Wales, expanded only where repeat orders support it.' },
+      { title: 'Range', body: 'A route to buyers for each part of the range rather than one campaign over all of it \u2014 Ross Lovegrove PET to independents, Cobalt and Crimson to boutique hotels and wedding venues, Heritage to Welsh visitor venues, TAU to design-led hotels and spas, TAUTONIC to distilleries and bars.' },
+      { title: 'Demand', body: 'Studio photography, ecommerce imagery and Blender campaign assets, organic posts every three days and a monthly subscriber email, against a proposed \u00a360 daily test budget split across search, prospecting, retargeting and creative tests.' },
+      { title: 'Ninety days', body: 'Review accounts and agree the pilot; launch outreach and creative tests, tracking samples and first orders in the CRM; then review reorders, qualified enquiries and acquisition costs and agree the next stage.' },
+      { title: 'Caveat', body: 'The revenue ranges are illustrative \u2014 enquiries \u00d7 conversion \u00d7 first-order value, excluding repeat orders and costs. The audiences are proposed, to test with the sales team against existing distribution and margins. The document says so on the page.' },
     ],
   },
 ];

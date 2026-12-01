@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '6';
+const ASSET_VERSION = '7';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -799,6 +799,15 @@ function asset(url) {
       meta.appendChild(d);
     });
     col.appendChild(meta);
+
+    if (a.cv) {
+      var cv = el('a', 'project__link', a.cv.label);
+      cv.href = asset(a.cv.href);
+      cv.target = '_blank';
+      cv.rel = 'noopener';
+      cv.appendChild(el('span', 'project__link-arrow', '\u2192'));
+      col.appendChild(cv);
+    }
 
     var services = el('section', 'services');
     services.appendChild(el('h2', 'services__label', 'Services'));
