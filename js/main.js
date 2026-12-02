@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '19';
+const ASSET_VERSION = '24';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -416,6 +416,10 @@ function asset(url) {
        of items within the cull angle can ever be mounted at once. */
     var LIVE_W = 1440;        // logical width the preview renders at
 
+    // Desktop only. Mounting a live page in the phone row meant an iframe
+    // load on every settle, and each load re-measures the row and re-aims
+    // it — the carousel stopped moving. A phone gets the still cover here;
+    // the real page is one tap away on the project page.
     function liveAllowed() { return is3D(); }
 
     function makeLive(it) {
@@ -424,6 +428,8 @@ function asset(url) {
       frame.className = 'item__live-frame';
       // decorative here: the item's own link is what you interact with
       frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
+      // without this the embedded page's muted autoplay is blocked
+      frame.setAttribute('allow', 'autoplay');
       frame.setAttribute('tabindex', '-1');
       frame.setAttribute('aria-hidden', 'true');
       // the cover is a fixed view of the hero, never a scrollable page
@@ -750,11 +756,17 @@ function asset(url) {
       var frame = document.createElement('iframe');
       frame.className = 'preview__frame';
       frame.src = asset(p.preview);
-      frame.loading = 'lazy';
+      // Not lazy: it sits inside a scaled container, and the loading
+      // heuristic never fired for it on a phone — the frame stayed on
+      // about:blank, so the embedded page never ran and its hero video
+      // never started. It is the first thing on the page anyway.
+      frame.loading = 'eager';
       frame.title = p.title + ' — live preview';
       frame.setAttribute('scrolling', 'yes');
       // the preview is Dylan's own page, but it stays sandboxed anyway
       frame.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups');
+      // without this the embedded page's muted autoplay is blocked
+      frame.setAttribute('allow', 'autoplay; fullscreen');
       shell.appendChild(frame);
       fig.appendChild(bar);
       fig.appendChild(shell);
