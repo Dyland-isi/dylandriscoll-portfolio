@@ -256,7 +256,6 @@ const PROJECTS = [
     cover: 'assets/docs/cv-01.jpg',
     images: [
       'assets/docs/cv-01.jpg',
-      'assets/docs/cv-02.jpg',
     ],
     link: { href: 'assets/docs/dylan-driscoll-cv.pdf', label: 'Download (PDF)' },
   },
