@@ -811,26 +811,35 @@ a { color: inherit; text-decoration: none; }
     transform-origin: 50% 50%;
   }
 
-  /* portrait cards, sized so the caption underneath still clears the
-     filter bar pinned to the bottom */
-  .item { --item-h: 44svh; }
-
+  /* No fixed card: each image keeps its own aspect ratio and the frame
+     shrink-wraps it. A 3:4 garment shot and a 16:10 screenshot are
+     different shapes, and cropping both into one box threw that away.
+     The two maxima bound it instead — tall ones hit the height, wide
+     ones hit the width, and the caption below still clears the filter
+     bar pinned to the bottom. */
   .item__frame {
-    height: var(--item-h);
-    display: flex;
-    width: 78vw;
+    display: block;
+    width: auto;
+    height: auto;
     /* the per-item fade is driven on .item by distance from centre, so the
        frame's own reveal transition would only fight it */
     opacity: 1;
     transform: none;
   }
-  .item__frame img { width: 100%; height: 100%; object-fit: cover; }
+  .item__frame img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 84vw;
+    max-height: 46svh;
+    object-fit: contain;
+  }
 
   .item__caption {
     position: absolute;
     top: calc(100% + 14px);
     left: 0;
-    width: 78vw;
+    width: 100%;
     text-align: left;
     transform: none;
   }
