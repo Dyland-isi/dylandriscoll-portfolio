@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '14';
+const ASSET_VERSION = '18';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -213,13 +213,28 @@ function asset(url) {
     // Looping is about the row being endless, not about the 3D drawing of
     // it. Reduced motion gets the flat row and no easing, but it still
     // wraps — only the stacked phone layout has a real start and end.
-    function loops() { return !mobileQuery.matches; }
+    function loops() { return true; }
 
     function measure() {
       var vw = viewport.clientWidth;
       var vh = viewport.clientHeight;
 
       if (!is3D()) {
+        if (mobileQuery.matches) {
+          // JS owns the phone row: lay it out, one card plus a gap
+          var mcum = 0;
+          var mgap = Math.round(vw * 0.06);
+          items.forEach(function (it, i) {
+            it.width = it.node.offsetWidth;
+            it.height = it.node.offsetHeight;
+            it.stagger = 0;
+            it.center = mcum + it.width / 2;
+            mcum += it.width + mgap;
+          });
+          loopWidth = mcum;
+          minOffset = maxOffset = 0;
+          return;
+        }
         // flex/grid fallbacks: the browser owns positioning
         items.forEach(function (it) {
           it.width = it.node.offsetWidth;
@@ -267,7 +282,7 @@ function asset(url) {
 
       // In the stacked (mobile) and reduced-motion layouts CSS owns the layout
       // entirely; "the middle" is then read off the native scroll position.
-      var base = mobileQuery.matches ? 0 : offset;
+      var base = offset;
 
       if (!spatial) track.style.transform = '';
 
@@ -288,8 +303,23 @@ function asset(url) {
           var relFlat = wrapRel(it.center - base - vw / 2, loopWidth);
           var dF = Math.abs(relFlat);
           if (dF < bestD) { bestD = dF; best = i; }
-          it.node.style.transform =
-            'translate3d(' + (relFlat + vw / 2 - it.center).toFixed(2) + 'px,0,0)';
+          var xFlat = relFlat + vw / 2 - it.center;
+          if (mobileQuery.matches) {
+            // the phone cards are absolutely positioned at left:0, so the
+            // translate is the whole position, not a nudge off a CSS one
+            xFlat = vw / 2 + relFlat - it.width / 2;
+            // falloff measured in screen widths, so it holds on any phone
+            var u = Math.min(dF / vw, 1.6);
+            var sc = 1 - 0.14 * u;
+            var op = 1 - 0.62 * Math.min(u, 1);
+            if (dF > vw * 1.7) { it.node.style.visibility = 'hidden'; continue; }
+            it.node.style.visibility = '';
+            it.node.style.opacity = op.toFixed(3);
+            it.node.style.transform =
+              'translate3d(' + xFlat.toFixed(2) + 'px,-50%,0) scale(' + sc.toFixed(4) + ')';
+            continue;
+          }
+          it.node.style.transform = 'translate3d(' + xFlat.toFixed(2) + 'px,0,0)';
           continue;
         }
 
@@ -558,7 +588,7 @@ function asset(url) {
     // start a gesture mid-glide and the row would jump — and it is what put
     // the grab cursor on the gallery. Pointer devices steer with the wheel.
     viewport.addEventListener('pointerdown', function (e) {
-      if (mobileQuery.matches || reduceMotion.matches) return;
+      if (reduceMotion.matches && !mobileQuery.matches) return;
       if (e.pointerType === 'mouse') return;
       if (e.button != null && e.button !== 0) return;
       dragging = true;
@@ -592,6 +622,19 @@ function asset(url) {
           viewport.releasePointerCapture(e.pointerId);
         }
       } catch (err) { /* ignore */ }
+      // a phone swipe snaps to the nearest card instead of coasting to
+      // rest between two of them
+      if (mobileQuery.matches && dragged && items.length) {
+        // A flick means "next card", not "wherever the finger stopped" —
+        // past a small threshold it advances exactly one, so a short swipe
+        // and a long one do the same thing. Below it, it springs back.
+        // dragging left moves the finger negative and pushes target up,
+        // which carries the row forward
+        var travel = target - dragStartTarget;
+        var step = Math.abs(travel) > viewport.clientWidth * 0.08
+          ? (travel > 0 ? 1 : -1) : 0;
+        goTo((active < 0 ? 0 : active) + step);
+      }
       // let the click handler see the drag, then clear it
       setTimeout(function () { dragged = false; }, 0);
     }

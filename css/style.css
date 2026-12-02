@@ -778,44 +778,61 @@ a { color: inherit; text-decoration: none; }
 
   .nav { gap: 14px; }
 
-  /* gallery becomes a vertical stack */
-  .gallery-page { height: auto; overflow: visible; }
+  /* The row stays a row on a phone: one card at a time, swiped sideways.
+     A vertical stack lost the whole idea of the gallery, and it meant
+     scrolling past eight full-width images to reach the filters. */
+  .gallery-page { height: 100svh; overflow: hidden; }
 
   .viewport {
-    position: static;
-    inset: auto;
-    overflow: visible;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
     cursor: default;
-    touch-action: auto;
+    /* vertical panning still belongs to the browser; horizontal is ours */
+    touch-action: pan-y;
   }
 
   .track {
-    position: static;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 44px;
-    height: auto;
-    padding: calc(var(--pad-y) * 3 + 46px) var(--pad-x) 120px;
-    transform: none !important;
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    gap: 0;
   }
 
-  .item { transform: none !important; }
+  .item {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    /* no 3D on a phone: a flat translate composites on the GPU without
+       the per-frame perspective maths */
+    transform-origin: 50% 50%;
+  }
+
+  /* portrait cards, sized so the caption underneath still clears the
+     filter bar pinned to the bottom */
+  .item { --item-h: 44svh; }
 
   .item__frame {
-    height: auto;
-    display: block;
+    height: var(--item-h);
+    display: flex;
+    width: 78vw;
+    /* the per-item fade is driven on .item by distance from centre, so the
+       frame's own reveal transition would only fight it */
     opacity: 1;
     transform: none;
   }
-  .item__frame img { width: 100%; height: auto; }
+  .item__frame img { width: 100%; height: 100%; object-fit: cover; }
 
   .item__caption {
-    position: static;
-    opacity: 1;
-    width: auto;
-    margin-top: 10px;
-    transform: none;
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 0;
+    width: 78vw;
     text-align: left;
+    transform: none;
   }
 
   .filters {
