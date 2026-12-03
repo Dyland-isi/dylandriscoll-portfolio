@@ -117,55 +117,6 @@ const PROJECTS = [
       { title: 'Reach', body: 'Regional routing so pricing, currency and shipping are right for the visitor before they ask.' },
     ],
   },
-  {
-    id: 'reach',
-    title: 'Interface Reach',
-    subtitle: 'Outbound CRM & AI prospecting',
-    discipline: 'software',
-    year: '2026',
-    role: 'Product design, build',
-    credits: 'Interface, Cardiff',
-    cover: 'assets/reach/native.jpg',
-    preview: 'assets/live/reach/index.html',
-    previewFit: 'native',
-    previewNote: 'The running app, captured \u2014 scroll inside the frame',
-    images: [
-      'assets/reach/native.jpg',
-      'assets/reach/outreach.jpg',
-      'assets/reach/pipeline.jpg',
-    ],
-    description:
-      'An AI-first outbound platform I built for my own studio and then kept using. You describe who you want to sell to in plain English; it finds matching companies, audits each one\u2019s web presence, scores the opportunity and drafts an email that references what is actually wrong with that company\u2019s site \u2014 not a template with a merge tag. Next.js and Supabase, running locally against the real pipeline.',
-    notes: [
-      { title: 'Premise', body: 'Existing tools optimise for volume: a thousand sprayed emails at a three percent reply rate. This one bets on precision \u2014 fewer companies, each one understood before it is contacted.' },
-      { title: 'Pipeline', body: 'One prompt moves through find, audit, score, draft, review and send. Nothing is sent without a human pass over it.' },
-      { title: 'Data', body: 'Five tables behind it. Scores, drafts and outcomes are append-only, so re-scoring under a new rubric adds a row instead of overwriting history \u2014 old scores stay comparable to the rubric that produced them.' },
-      { title: 'Interface', body: 'A dark console that stays quiet until it has something to say. Every figure on the dashboard recomputes against the product filter in the header rather than showing one company-wide roll-up.' },
-      { title: 'Honesty', body: 'The dashboard only shows numbers it can source. The AI flags and a human confirms \u2014 nothing is inferred into a metric.' },
-    ],
-  },
-  {
-    id: 'interface-os',
-    title: 'Interface OS',
-    subtitle: 'AI operating system',
-    discipline: 'software',
-    year: '2026',
-    role: 'Architecture, product design, build',
-    credits: 'Interface, Cardiff',
-    cover: 'assets/interface-os/app.jpg',
-    images: [
-      'assets/interface-os/app.jpg',
-    ],
-    description:
-      'A native macOS operating layer for running the studio. Five agents \u2014 Analyst, Creative, Developer, Operator, Research \u2014 sit behind one ask-anything bar; underneath is the pipeline that turns a contact list and a piece of copy into queued outreach. It grew out of JARVIS, the CLI that still runs beneath it: persistent SQLite memory, eighty-seven tools, and an MCP client so any Model Context Protocol server becomes something it can call.',
-    notes: [
-      { title: 'Agents', body: 'You ask in the bar and the right agent picks it up, or you open one and talk to it directly. Each has a stated remit rather than a personality \u2014 Research finds and qualifies leads and reports back; it never queues or sends anything itself.' },
-      { title: 'Approval', body: 'Anything that reaches the outside world waits. `outreach_send_live` sends real cold emails to real companies, so it sits in a Needs your approval card with ALLOW and DENY, and pushes to Telegram when nobody is at the machine.' },
-      { title: 'Brains', body: 'A provider chain, not one model: a free hosted model first, a local Ollama model next, a plain rules engine last. Every downgrade is announced in the output instead of degrading quietly, and only the top tier may use tools.' },
-      { title: 'Boundaries', body: 'File access is limited to folders you name, and three limits cannot be configured: paths are resolved and contained, credential files are refused by name whatever the roots, and there is no delete tool.' },
-      { title: 'Surface', body: 'Real macOS glass over the desktop, panels you drag to rearrange and resize, and a double-click on empty space for a note. The window is the workspace rather than a chrome around a web view.' },
-    ],
-  },
 
   /* ---------------- fashion design ---------------- */
 
