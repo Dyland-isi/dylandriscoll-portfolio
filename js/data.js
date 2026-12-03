@@ -143,8 +143,6 @@ const PROJECTS = [
       'assets/mere-ad/04.jpg',
       'assets/mere-ad/05.jpg',
       'assets/mere-ad/06.jpg',
-      'assets/mere-ad/07.jpg',
-      'assets/mere-ad/08.jpg',
     ],
     link: { href: 'assets/mere-ad/deck.pdf', label: 'Full series (PDF)' },
     description:
