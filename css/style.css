@@ -1016,11 +1016,19 @@ a { color: inherit; text-decoration: none; }
 
 .project__media--sheet .slide { margin: 0; }
 
+/* A page is a page: show all of it. Forcing 16/10 and cropping to fill
+   took about an eighth off the height of every sheet, which on these
+   decks is the footer and the page number. */
 .project__media--sheet .slide__sheet img {
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
 }
+
+/* No dark fill behind a page that has not arrived yet: it read as a
+   black panel over the artwork. Paper is the backdrop. */
+.project__media--sheet .slide__sheet { background: transparent; }
 
 .project__media--sheet .slide__cap {
   margin-top: 8px;

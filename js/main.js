@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '49';
+const ASSET_VERSION = '50';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -856,7 +856,9 @@ function asset(url) {
           var sim = el('img');
           sim.src = asset(sl.image);
           sim.alt = sl.caption || (p.title + ' — page ' + (i + 1));
-          sim.loading = i === 0 ? 'eager' : 'lazy';
+          // the whole sheet is above the fold, and a lazy page shows as an
+          // empty panel until it arrives
+          sim.loading = 'eager';
           sim.decoding = 'async';
           sheet.appendChild(sim);
         }

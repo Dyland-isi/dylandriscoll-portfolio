@@ -135,7 +135,7 @@ const PROJECTS = [
     year: '2026',
     role: 'Art direction, photography, layout',
     credits: 'm\u00e8re',
-    cover: 'assets/mere-ad/02.jpg',
+    cover: 'assets/mere-ad/01.jpg',
     images: [
       'assets/mere-ad/01.jpg',
       'assets/mere-ad/02.jpg',
