@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '42';
+const ASSET_VERSION = '49';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -102,6 +102,7 @@ function asset(url) {
     var dragStartX = 0;
     var dragStartTarget = 0;
     var targetIndex = null;  // set when snapping to a specific item (keys, focus)
+    var snapIndex = 0;       // the card a swipe counts from, kept across drags
     var moving = false;      // the row is still travelling toward target
 
     /* ---------- filters ---------- */
@@ -184,6 +185,7 @@ function asset(url) {
       target = 0;
       active = -1;
       targetIndex = items.length ? 0 : null;
+      snapIndex = 0;
       measure();
       // start centred on the first item, and stay there as covers decode
       if (items.length) {
@@ -209,7 +211,9 @@ function asset(url) {
     }
 
     /* ---------- measurement ---------- */
-    function is3D() { return !mobileQuery.matches && !reduceMotion.matches; }
+    // The arc runs on a phone too now: the flat row was a separate feel,
+    // and the depth is the thing. Reduced motion still gets the flat one.
+    function is3D() { return !reduceMotion.matches; }
     // Looping is about the row being endless, not about the 3D drawing of
     // it. Reduced motion gets the flat row and no easing, but it still
     // wraps — only the stacked phone layout has a real start and end.
@@ -251,16 +255,22 @@ function asset(url) {
       }
 
       // 3D: we lay the items out ourselves along the arc
+      // The desktop numbers put the cards shoulder to shoulder, which on a
+      // phone packs several into the middle at once: the centred item barely
+      // changes as you swipe. A real gap and a tighter radius separate them.
+      var phone = mobileQuery.matches;
+      var gap = phone ? Math.round(vw * 0.16) : GAP;
       var cum = 0;
       items.forEach(function (it, i) {
         it.width = it.node.offsetWidth;
         it.height = it.node.offsetHeight;
-        it.stagger = STAGGER[i % STAGGER.length] * vh;
+        it.stagger = STAGGER[i % STAGGER.length] * vh * (phone ? 0.35 : 1);
         it.center = cum + it.width / 2;
-        cum += it.width + GAP;
+        cum += it.width + gap;
       });
       loopWidth = cum;
-      radius = clamp(vh * RADIUS_K, 520, RADIUS_MAX);
+      radius = phone ? clamp(vh * 0.42, 280, 520)
+                     : clamp(vh * RADIUS_K, 520, RADIUS_MAX);
       // item sizes have just changed, so any mounted preview needs re-fitting
       items.forEach(fitLive);
     }
@@ -557,19 +567,26 @@ function asset(url) {
       // wrap the index too, and take the shorter way round
       var n = items.length;
       targetIndex = ((index % n) + n) % n;
+      snapIndex = targetIndex;
       target += wrapRel(items[targetIndex].center - vw / 2 - target, loopWidth);
       kick();
     }
 
     // Re-aim at whatever we were heading for. Called after a re-measure so a
     // late-decoding image can't leave the row off-centre.
-    function retarget() {
-      if (targetIndex == null || !items[targetIndex]) return;
+    function retarget(holdCentre) {
+      // After a re-measure the widths have moved under the offset, so what
+      // was centred has drifted. With no explicit target we can re-aim at
+      // whatever is centred now — but only when asked. On a phone the lazy
+      // covers finish loading one by one, and re-aiming on every one of
+      // those pulled the row back mid-swipe.
+      var idx = targetIndex == null ? (holdCentre ? active : null) : targetIndex;
+      if (idx == null || idx < 0 || !items[idx]) return;
       var vw = viewport.clientWidth;
       if (loops()) {
-        target += wrapRel(items[targetIndex].center - vw / 2 - target, loopWidth);
+        target += wrapRel(items[idx].center - vw / 2 - target, loopWidth);
       } else {
-        target = clamp(items[targetIndex].center - vw / 2, minOffset, maxOffset);
+        target = clamp(items[idx].center - vw / 2, minOffset, maxOffset);
       }
       kick();
     }
@@ -630,17 +647,10 @@ function asset(url) {
       } catch (err) { /* ignore */ }
       // a phone swipe snaps to the nearest card instead of coasting to
       // rest between two of them
-      if (mobileQuery.matches && dragged && items.length) {
-        // A flick means "next card", not "wherever the finger stopped" —
-        // past a small threshold it advances exactly one, so a short swipe
-        // and a long one do the same thing. Below it, it springs back.
-        // dragging left moves the finger negative and pushes target up,
-        // which carries the row forward
-        var travel = target - dragStartTarget;
-        var step = Math.abs(travel) > viewport.clientWidth * 0.08
-          ? (travel > 0 ? 1 : -1) : 0;
-        goTo((active < 0 ? 0 : active) + step);
-      }
+      // No snap: a swipe lets the row glide and settle, the same as the
+      // wheel does on a desktop. Stepping it one card per swipe meant
+      // fighting the arc's own projection for which card is centred, and
+      // the counter lagged the motion by two or three cards.
       // let the click handler see the drag, then clear it
       setTimeout(function () { dragged = false; }, 0);
     }
@@ -681,7 +691,7 @@ function asset(url) {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         measure();
-        retarget();
+        retarget(true);
         update(true);
         if (liveAllowed()) items.forEach(fitLive); else clearLive();
       }, 120);
