@@ -260,7 +260,7 @@ const PROJECTS = [
     cover: 'assets/orb/cover.jpg',
     images: [],
     preview: 'assets/live/orb/index.html',
-    previewNote: 'Running here \u2014 it cycles the three states on its own',
+    previewNote: 'The study page, running here \u2014 live canvas against the three references',
     description:
       'Three states for one voice interface, drawn as a single particle field: settled and breathing while it listens, churning while it thinks, resolving outward as it answers. The same simulation runs on the Interface site behind the whole page.',
   },

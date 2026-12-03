@@ -2,59 +2,124 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orb — listening, thinking, answering</title>
-<!-- The study page itself has controls, reference GIFs and a build note.
-     This is the same simulation with the chrome taken off, cycling the
-     three states on its own, so it can run as a live preview. -->
+<title>Orb — three particle states</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #fff; }
-  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  canvas { display: block; }
-  .state {
-    position: fixed; left: 50%; bottom: 7%; transform: translateX(-50%);
-    font: 500 11px/1 ui-monospace, "SF Mono", Menlo, monospace;
-    letter-spacing: .34em; text-transform: uppercase; color: #8a8a93;
-    transition: opacity .45s ease;
+  :root { --ink:#1b1b1e; --ink-2:#6b6b73; --line:rgba(0,0,0,0.10); --bg:#f7f7f8; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--bg); color:var(--ink);
+    font:13px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif;
+    display:flex; flex-direction:column; min-height:100vh;
   }
+  header { padding:18px 24px 0; }
+  h1 { font-size:14px; font-weight:600; margin:0; letter-spacing:.01em; }
+  header p { margin:4px 0 0; color:var(--ink-2); font-size:12px; }
+  main { flex:1; display:flex; gap:24px; padding:18px 24px 24px; align-items:flex-start; }
+  .stage {
+    background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:14px; display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  #orb { width:520px; height:520px; display:block; }
+  .controls { display:flex; gap:4px; background:#f2f2f4; border-radius:20px; padding:4px; }
+  .controls button {
+    border:0; background:none; font:inherit; font-size:12px; font-weight:500;
+    color:var(--ink-2); padding:6px 16px; border-radius:16px; cursor:pointer;
+    transition:background .15s,color .15s;
+  }
+  .controls button.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.09); }
+  .meta { color:var(--ink-2); font-size:11.5px; letter-spacing:.03em; text-transform:uppercase; }
+  aside { display:flex; flex-direction:column; gap:14px; }
+  figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px; }
+  figure img { display:block; width:190px; height:190px; object-fit:contain; background:#fff; }
+  figure figcaption { font-size:11px; color:var(--ink-2); margin-top:7px; letter-spacing:.03em; }
+  .inv { filter:invert(1); }
+  .hint { color:var(--ink-2); font-size:11.5px; }
 </style>
 </head>
 <body>
-  <canvas id="orb"></canvas>
-  <div class="state" id="state">listening</div>
-<script src="orb.js"></script>
+<header>
+  <h1>Orb — listening / thinking / answering</h1>
+  <p>Live canvas on the left, reference GIFs on the right. Refs 2 and 3 are inverted to match the dark-on-light render; ref 1 already matches. Press 1 / 2 / 3 to switch.</p>
+</header>
+<main>
+  <div class="stage">
+    <canvas id="orb"></canvas>
+    <div class="controls" id="controls">
+      <button data-s="listening" class="on">Listening</button>
+      <button data-s="thinking">Thinking</button>
+      <button data-s="answering">Answering</button>
+    </div>
+    <div class="meta" id="meta">listening</div>
+    <div class="hint">Press A to auto-cycle every 6s. &nbsp;·&nbsp; build 5 — states swapped</div>
+  </div>
+  <aside>
+    
+    <figure><img class="inv" src="refs/ref3-answering.gif" alt="listening reference"><figcaption>REF 3 &rarr; LISTENING (inverted)</figcaption></figure>
+    <figure><img class="inv" src="refs/ref2-thinking.gif" alt="thinking reference"><figcaption>REF 2 &rarr; THINKING (inverted)</figcaption></figure>
+    <figure><img src="refs/ref1-listening.gif" alt="answering reference"><figcaption>REF 1 &rarr; ANSWERING</figcaption></figure>
+  </aside>
+</main>
+<script src="orb.js?v=5"></script>
 <script>
 (function () {
-  var canvas = document.getElementById('orb');
-  var label = document.getElementById('state');
-  var orb = window.Orb(canvas, { state: 'listening' });
+  var params = new URLSearchParams(location.search);
+  var bare = params.get('bare');
 
-  function size() {
-    var s = Math.min(window.innerWidth, window.innerHeight) * 0.78;
-    canvas.style.width = s + 'px';
-    canvas.style.height = s + 'px';
+  if (bare) {
+    /* Headless capture mode: fixed-size canvas, white background, no UI.
+       The simulation is advanced a deterministic number of steps and
+       drawn once, so a screenshot is reproducible frame for frame. */
+    document.body.innerHTML = '<canvas id="orb"></canvas>';
+    document.body.style.margin = '0';
+    document.body.style.background = '#fff';
+    var size = parseInt(params.get('size') || '500', 10);
+    var c = document.getElementById('orb');
+    c.style.width = size + 'px'; c.style.height = size + 'px';
+    var orb = window.Orb(c, { state: bare });
     orb.resize();
+    orb.warm(parseInt(params.get('steps') || '600', 10));
+    var to = params.get('to');
+    if (to) { orb.setState(to); orb.warm(parseInt(params.get('mid') || '30', 10)); }
+    orb.draw();
+    if (params.get('perf')) {
+      var t0 = performance.now(), F = 200;
+      for (var q = 0; q < F; q++) { orb.step(1/60); orb.draw(); }
+      var ms = (performance.now() - t0) / F;
+      var d = document.createElement('div');
+      d.id = 'perf'; d.textContent = 'PERF ' + ms.toFixed(2) + ' ms/frame';
+      document.body.appendChild(d);
+    }
+    document.title = 'ready';
+    return;
   }
-  size();
-  window.addEventListener('resize', size);
 
-  // settle the simulation before the first frame is seen
-  orb.warm(400);
+  var canvas = document.getElementById('orb');
+  var orb = window.Orb(canvas, { state: 'listening' });
+  var meta = document.getElementById('meta');
+  var buttons = [].slice.call(document.querySelectorAll('#controls button'));
 
-  var order = ['listening', 'thinking', 'answering'], i = 0, acc = 0;
+  function select(s) {
+    orb.setState(s);
+    meta.textContent = s;
+    buttons.forEach(function (b) { b.classList.toggle('on', b.dataset.s === s); });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { auto = false; select(b.dataset.s); });
+  });
+
+  var order = ['listening', 'thinking', 'answering'], oi = 0, auto = false, acc = 0;
+  addEventListener('keydown', function (e) {
+    if (e.key === '1') { auto = false; select('listening'); }
+    if (e.key === '2') { auto = false; select('thinking'); }
+    if (e.key === '3') { auto = false; select('answering'); }
+    if (e.key.toLowerCase() === 'a') { auto = !auto; acc = 0; }
+  });
+
   var last = performance.now();
   (function frame(now) {
     requestAnimationFrame(frame);
-    var dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    acc += dt;
-    if (acc > 5) {
-      acc = 0;
-      i = (i + 1) % order.length;
-      orb.setState(order[i]);
-      label.style.opacity = '0';
-      setTimeout(function () { label.textContent = order[i]; label.style.opacity = '1'; }, 450);
-    }
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (auto) { acc += dt; if (acc > 6) { acc = 0; oi = (oi + 1) % 3; select(order[oi]); } }
     orb.step(dt);
     orb.draw();
   })(last);
