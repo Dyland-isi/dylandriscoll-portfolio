@@ -103,6 +103,21 @@ const PROJECTS = [
       { title: 'Build', body: 'Static, hosted on GitHub Pages — nothing to maintain and nothing to go down.' },
     ],
   },
+  /* ---------------- photography ---------------- */
+  {
+    id: 'security',
+    title: 'Security',
+    subtitle: 'Photograph',
+    discipline: 'photography',
+    year: '2026',
+    role: 'Photography',
+    cover: 'assets/photography/security.jpg',
+    images: [
+      'assets/photography/security.jpg',
+    ],
+  },
+
+  /* ---------------- software & web, continued ---------------- */
   {
     id: 'topwell',
     title: 'Topwell',
@@ -191,19 +206,6 @@ const PROJECTS = [
     link: { href: 'assets/docs/dylan-driscoll-cv.pdf', label: 'Download (PDF)' },
   },
 
-  /* ---------------- photography ---------------- */
-  {
-    id: 'security',
-    title: 'Security',
-    subtitle: 'Photograph',
-    discipline: 'photography',
-    year: '2026',
-    role: 'Photography',
-    cover: 'assets/photography/security.jpg',
-    images: [
-      'assets/photography/security.jpg',
-    ],
-  },
 
 
   /* ---------------- fashion design, then marketing ---------------- */
