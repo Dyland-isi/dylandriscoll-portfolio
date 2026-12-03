@@ -207,6 +207,34 @@ const PROJECTS = [
 
   /* ---------------- marketing ---------------- */
   {
+    id: 'global-foods',
+    title: 'Global Foods',
+    subtitle: 'Commercial growth plan',
+    discipline: 'marketing',
+    year: '2026',
+    role: 'Strategy, design',
+    credits: 'Interface Cardiff',
+    cover: 'assets/global-foods/01.jpg',
+    images: [
+      'assets/global-foods/01.jpg',
+      'assets/global-foods/02.jpg',
+      'assets/global-foods/03.jpg',
+      'assets/global-foods/04.jpg',
+      'assets/global-foods/05.jpg',
+      'assets/global-foods/06.jpg',
+      'assets/global-foods/07.jpg',
+      'assets/global-foods/08.jpg',
+      'assets/global-foods/09.jpg',
+      'assets/global-foods/10.jpg',
+      'assets/global-foods/11.jpg',
+      'assets/global-foods/12.jpg',
+    ],
+    link: { href: 'assets/global-foods/deck.pdf', label: 'Full document (PDF)' },
+    description:
+      'A ninety-day digital and commercial programme for Global Foods Ltd, a trade food importer. The aim it opens on: more approved trade accounts, faster first orders, more revenue from repeat business \u2014 take the friction out of the first enquiry and make the next order easier.',
+  },
+
+  {
     id: 'ty-nant',
     title: 'T\u0177 Nant',
     subtitle: 'Marketing application',
