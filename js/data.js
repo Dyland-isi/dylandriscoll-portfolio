@@ -125,33 +125,34 @@ const PROJECTS = [
     ],
   },
 
-  /* ---------------- fashion design ---------------- */
+  /* ---------------- marketing ---------------- */
 
   {
-    id: 'mere-art-direction',
-    title: 'Born Upstream',
-    subtitle: 'Season One campaign art direction',
-    discipline: 'fashion',
+    id: 'global-foods',
+    title: 'Global Foods',
+    subtitle: 'Commercial growth plan',
+    discipline: 'marketing',
     year: '2026',
-    role: 'Art direction, photography, layout',
-    credits: 'm\u00e8re',
-    cover: 'assets/mere-ad/01.jpg',
+    role: 'Strategy, design',
+    credits: 'Interface Cardiff',
+    cover: 'assets/global-foods/01.jpg',
     images: [
-      'assets/mere-ad/01.jpg',
-      'assets/mere-ad/02.jpg',
-      'assets/mere-ad/03.jpg',
-      'assets/mere-ad/04.jpg',
-      'assets/mere-ad/05.jpg',
-      'assets/mere-ad/06.jpg',
+      'assets/global-foods/01.jpg',
+      'assets/global-foods/02.jpg',
+      'assets/global-foods/03.jpg',
+      'assets/global-foods/04.jpg',
+      'assets/global-foods/05.jpg',
+      'assets/global-foods/06.jpg',
+      'assets/global-foods/07.jpg',
+      'assets/global-foods/08.jpg',
+      'assets/global-foods/09.jpg',
+      'assets/global-foods/10.jpg',
+      'assets/global-foods/11.jpg',
+      'assets/global-foods/12.jpg',
     ],
-    link: { href: 'assets/mere-ad/deck.pdf', label: 'Full series (PDF)' },
+    link: { href: 'assets/global-foods/deck.pdf', label: 'Full document (PDF)' },
     description:
-      'The art direction for m\u00e8re\u2019s first season. Every garment is named after a river and photographed twice \u2014 once in the water it was named for, once on a bare cyclorama \u2014 with the same unwashed pair running through both. Nothing was styled between them.',
-    notes: [
-      { title: 'Rule', body: 'Two frames per garment, location and studio, no restyling in between. The repetition is the format: the same jean, the same day, two completely different kinds of light.' },
-      { title: 'Patch', body: 'The leather patch prints a photograph of the riverbank itself rather than an illustration of one. Every pair carries its location on the waistband, under the belt loop, where only the wearer ever sees it.' },
-      { title: 'Grid', body: 'An experimental grid running across the series \u2014 images set hard to a baseline with the captions small and low, so the garment carries the page instead of the typography.' },
-    ],
+      'A ninety-day digital and commercial programme for Global Foods Ltd, a trade food importer. The aim it opens on: more approved trade accounts, faster first orders, more revenue from repeat business \u2014 take the friction out of the first enquiry and make the next order easier.',
   },
 
   /* ---------------- graphic design ---------------- */
@@ -205,33 +206,32 @@ const PROJECTS = [
   },
 
 
-  /* ---------------- marketing ---------------- */
+  /* ---------------- fashion design, then marketing ---------------- */
   {
-    id: 'global-foods',
-    title: 'Global Foods',
-    subtitle: 'Commercial growth plan',
-    discipline: 'marketing',
+    id: 'mere-art-direction',
+    title: 'Born Upstream',
+    subtitle: 'Season One campaign art direction',
+    discipline: 'fashion',
     year: '2026',
-    role: 'Strategy, design',
-    credits: 'Interface Cardiff',
-    cover: 'assets/global-foods/01.jpg',
+    role: 'Art direction, photography, layout',
+    credits: 'm\u00e8re',
+    cover: 'assets/mere-ad/01.jpg',
     images: [
-      'assets/global-foods/01.jpg',
-      'assets/global-foods/02.jpg',
-      'assets/global-foods/03.jpg',
-      'assets/global-foods/04.jpg',
-      'assets/global-foods/05.jpg',
-      'assets/global-foods/06.jpg',
-      'assets/global-foods/07.jpg',
-      'assets/global-foods/08.jpg',
-      'assets/global-foods/09.jpg',
-      'assets/global-foods/10.jpg',
-      'assets/global-foods/11.jpg',
-      'assets/global-foods/12.jpg',
+      'assets/mere-ad/01.jpg',
+      'assets/mere-ad/02.jpg',
+      'assets/mere-ad/03.jpg',
+      'assets/mere-ad/04.jpg',
+      'assets/mere-ad/05.jpg',
+      'assets/mere-ad/06.jpg',
     ],
-    link: { href: 'assets/global-foods/deck.pdf', label: 'Full document (PDF)' },
+    link: { href: 'assets/mere-ad/deck.pdf', label: 'Full series (PDF)' },
     description:
-      'A ninety-day digital and commercial programme for Global Foods Ltd, a trade food importer. The aim it opens on: more approved trade accounts, faster first orders, more revenue from repeat business \u2014 take the friction out of the first enquiry and make the next order easier.',
+      'The art direction for m\u00e8re\u2019s first season. Every garment is named after a river and photographed twice \u2014 once in the water it was named for, once on a bare cyclorama \u2014 with the same unwashed pair running through both. Nothing was styled between them.',
+    notes: [
+      { title: 'Rule', body: 'Two frames per garment, location and studio, no restyling in between. The repetition is the format: the same jean, the same day, two completely different kinds of light.' },
+      { title: 'Patch', body: 'The leather patch prints a photograph of the riverbank itself rather than an illustration of one. Every pair carries its location on the waistband, under the belt loop, where only the wearer ever sees it.' },
+      { title: 'Grid', body: 'An experimental grid running across the series \u2014 images set hard to a baseline with the captions small and low, so the garment carries the page instead of the typography.' },
+    ],
   },
 
   {
