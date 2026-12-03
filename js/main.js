@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '30';
+const ASSET_VERSION = '36';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -791,6 +791,67 @@ function asset(url) {
       setTimeout(fit, 250);
       fig.appendChild(el('figcaption', 'preview__cap', p.previewNote || 'Live preview — scroll inside the frame'));
       media.appendChild(fig);
+    }
+
+    // A project can be a document instead of a stack of images: numbered
+    // pages, each one either a picture or a real page running in a frame.
+    if (p.slides && p.slides.length) {
+      var total = p.slides.length;
+      p.slides.forEach(function (sl, i) {
+        var fig = el('figure', 'slide');
+
+        var sheet = el('div', 'slide__sheet');
+        if (sl.page) {
+          sheet.classList.add('slide__sheet--live');
+          var sfr = document.createElement('iframe');
+          sfr.className = 'slide__frame';
+          sfr.src = asset(sl.page);
+          sfr.loading = 'eager';
+          sfr.title = p.title + ' — page ' + (i + 1);
+          sfr.setAttribute('scrolling', 'no');
+          sfr.setAttribute('sandbox', 'allow-same-origin allow-scripts');
+          // without this a page's muted autoplay is blocked inside the frame
+          sfr.setAttribute('allow', 'autoplay');
+          sfr.addEventListener('load', function () {
+            pinToTop(sfr, sl.pin);
+            // The page is inert in a slide — no pointer events — so a page
+            // that waits for a keypress would sit on one state forever.
+            // Same origin, so send it the key it listens for.
+          });
+          sheet.appendChild(sfr);
+          // the frame is laid out at a desktop width and scaled into the
+          // column, the same trick the single preview uses
+          var sfit = function () {
+            var w = sheet.clientWidth;
+            if (!w) return;
+            var W = mobileQuery.matches ? w : 1440;
+            sheet.style.setProperty('--slide-k', (w / W).toFixed(5));
+            sheet.style.setProperty('--slide-w', W + 'px');
+            sheet.style.setProperty('--slide-h',
+              Math.round(sheet.clientHeight / (w / W)) + 'px');
+          };
+          window.addEventListener('resize', sfit);
+          requestAnimationFrame(sfit);
+          setTimeout(sfit, 250);
+        } else {
+          var sim = el('img');
+          sim.src = asset(sl.image);
+          sim.alt = sl.caption || (p.title + ' — page ' + (i + 1));
+          sim.loading = i === 0 ? 'eager' : 'lazy';
+          sim.decoding = 'async';
+          sheet.appendChild(sim);
+        }
+
+        var num = el('span', 'slide__num', pad(i + 1) + ' / ' + pad(total));
+        fig.appendChild(sheet);
+
+        var cap = el('figcaption', 'slide__cap');
+        cap.appendChild(num);
+        if (sl.caption) cap.appendChild(el('span', 'slide__text', sl.caption));
+        fig.appendChild(cap);
+
+        media.appendChild(fig);
+      });
     }
 
     (p.images || []).forEach(function (src, i) {

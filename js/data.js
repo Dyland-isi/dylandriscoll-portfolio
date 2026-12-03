@@ -66,7 +66,6 @@ const DISCIPLINES = {
   fashion: 'fashion',
   graphic: 'graphic',
   photography: 'photography',
-  study: 'studies',
   marketing: 'marketing',
 };
 
@@ -83,11 +82,19 @@ const PROJECTS = [
     cover: 'assets/web/interface-site.jpg',
     images: [],
     link: { href: 'https://www.interfacecardiff.com', label: 'interfacecardiff.com' },
-    preview: 'assets/live/interface/index.html',
     // the orb sits in a sticky stage with a -128px margin, so it only centres
     // once that stage pins; hold the cover there rather than at the very top
     previewTop: 128,
-    previewNote: 'Live preview — the real site, running here',
+    // Read as a document: numbered pages, one after another, two of them
+    // live rather than pictures of something live.
+    slides: [
+      { page: 'assets/live/interface/index.html', pin: 128, caption: 'The site, running here' },
+      { image: 'assets/interface-os/app.jpg', caption: 'Interface OS — the operating layer, five agents behind one bar' },
+      { image: 'assets/reach/native.jpg', caption: 'Reach — the outbound CRM, as a native app' },
+      { image: 'assets/reach/outreach.jpg', caption: 'Reach — one draft tailored per business' },
+      { image: 'assets/reach/pipeline.jpg', caption: 'Reach — every niche as its own contact sheet' },
+      { page: 'assets/live/orb/index.html', caption: 'Orb — the particle study behind the site\u2019s motion' },
+    ],
     description:
       'My own studio. Interface finds the bottleneck in a business and builds the system around it — websites, automation, AI agents and the infrastructure underneath. The site had to argue for that without sounding like every other agency.',
     notes: [
@@ -199,22 +206,6 @@ const PROJECTS = [
     ],
   },
 
-  /* ---------------- studies ---------------- */
-  {
-    id: 'orb',
-    title: 'Orb',
-    subtitle: 'Particle study \u2014 listening, thinking, answering',
-    discipline: 'study',
-    year: '2026',
-    role: 'Design, build',
-    credits: 'Interface',
-    cover: 'assets/orb/cover.jpg',
-    images: [],
-    preview: 'assets/live/orb/index.html',
-    previewNote: 'The study page, running here \u2014 live canvas against the three references',
-    description:
-      'Three states for one voice interface, drawn as a single particle field: settled and breathing while it listens, churning while it thinks, resolving outward as it answers. The same simulation runs on the Interface site behind the whole page.',
-  },
 
   /* ---------------- marketing ---------------- */
   {

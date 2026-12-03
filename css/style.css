@@ -931,3 +931,54 @@ a { color: inherit; text-decoration: none; }
     text-align: left;
   }
 }
+
+/* ===== SLIDES =====
+   A project that reads as a document rather than a run of images: each
+   page is a sheet with a number under it, the way a PDF looks when you
+   scroll one. A sheet is either a picture or a real page in a frame. */
+.slide { margin: 0 0 clamp(40px, 6vh, 86px); }
+
+.slide__sheet {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-elev);
+  border: 1px solid var(--line-soft);
+}
+
+.slide__sheet img { display: block; width: 100%; height: auto; }
+
+/* a live page is laid out wide and scaled down into the column, so it
+   keeps a desktop layout instead of collapsing to a phone one */
+.slide__sheet--live { aspect-ratio: 16 / 10; background: #fff; }
+
+.slide__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  width: var(--slide-w, 1440px);
+  height: var(--slide-h, 900px);
+  transform: scale(var(--slide-k, 1));
+  transform-origin: 0 0;
+  /* the page is there to be looked at; the column keeps the scroll */
+  pointer-events: none;
+}
+
+.slide__cap {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  margin-top: 12px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.slide__num { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.slide__text { color: var(--fg-dim); }
+
+@media (max-width: 768px) {
+  .slide__sheet--live { aspect-ratio: 4 / 3; }
+  .slide__cap { font-size: 9.5px; gap: 10px; }
+}
