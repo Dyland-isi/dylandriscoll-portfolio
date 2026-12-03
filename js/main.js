@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '38';
+const ASSET_VERSION = '39';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -797,6 +797,7 @@ function asset(url) {
     // pages, each one either a picture or a real page running in a frame.
     if (p.slides && p.slides.length) {
       var total = p.slides.length;
+      media.classList.add('project__media--sheet');
       p.slides.forEach(function (sl, i) {
         var fig = el('figure', 'slide');
 
