@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '39';
+const ASSET_VERSION = '40';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -795,10 +795,18 @@ function asset(url) {
 
     // A project can be a document instead of a stack of images: numbered
     // pages, each one either a picture or a real page running in a frame.
-    if (p.slides && p.slides.length) {
-      var total = p.slides.length;
+    // A project whose images are the pages of a document gets the same
+    // contact sheet as a hand-written deck: numbered pages, all at once.
+    var deck = p.slides;
+    if (!deck && (p.images || []).length > 2) {
+      deck = p.images.map(function (src) { return { image: src }; });
+    }
+
+    if (deck && deck.length) {
+      var total = deck.length;
       media.classList.add('project__media--sheet');
-      p.slides.forEach(function (sl, i) {
+      if (total > 6) media.classList.add('project__media--dense');
+      deck.forEach(function (sl, i) {
         var fig = el('figure', 'slide');
 
         var sheet = el('div', 'slide__sheet');
@@ -855,7 +863,7 @@ function asset(url) {
       });
     }
 
-    (p.images || []).forEach(function (src, i) {
+    (deck ? [] : (p.images || [])).forEach(function (src, i) {
       var fig = el('figure');
       var img = el('img');
       img.src = asset(src);
