@@ -65,6 +65,7 @@ const DISCIPLINES = {
   software: 'software & web',
   fashion: 'fashion',
   graphic: 'graphic',
+  photography: 'photography',
   marketing: 'marketing',
 };
 
@@ -246,6 +247,20 @@ const PROJECTS = [
       { title: 'Caveat', body: 'The revenue ranges are illustrative \u2014 enquiries \u00d7 conversion \u00d7 first-order value, excluding repeat orders and costs. The audiences are proposed, to test with the sales team against existing distribution and margins. The document says so on the page.' },
     ],
   },
+  /* ---------------- photography ---------------- */
+  {
+    id: 'security',
+    title: 'Security',
+    subtitle: 'Photograph',
+    discipline: 'photography',
+    year: '2026',
+    role: 'Photography',
+    cover: 'assets/photography/security.jpg',
+    images: [
+      'assets/photography/security.jpg',
+    ],
+  },
+
   /* ---------------- cv ---------------- */
   {
     id: 'cv',
