@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orb — listening, thinking, answering</title>
+<!-- The study page itself has controls, reference GIFs and a build note.
+     This is the same simulation with the chrome taken off, cycling the
+     three states on its own, so it can run as a live preview. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  canvas { display: block; }
+  .state {
+    position: fixed; left: 50%; bottom: 7%; transform: translateX(-50%);
+    font: 500 11px/1 ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: .34em; text-transform: uppercase; color: #8a8a93;
+    transition: opacity .45s ease;
+  }
+</style>
+</head>
+<body>
+  <canvas id="orb"></canvas>
+  <div class="state" id="state">listening</div>
+<script src="orb.js"></script>
+<script>
+(function () {
+  var canvas = document.getElementById('orb');
+  var label = document.getElementById('state');
+  var orb = window.Orb(canvas, { state: 'listening' });
+
+  function size() {
+    var s = Math.min(window.innerWidth, window.innerHeight) * 0.78;
+    canvas.style.width = s + 'px';
+    canvas.style.height = s + 'px';
+    orb.resize();
+  }
+  size();
+  window.addEventListener('resize', size);
+
+  // settle the simulation before the first frame is seen
+  orb.warm(400);
+
+  var order = ['listening', 'thinking', 'answering'], i = 0, acc = 0;
+  var last = performance.now();
+  (function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    acc += dt;
+    if (acc > 5) {
+      acc = 0;
+      i = (i + 1) % order.length;
+      orb.setState(order[i]);
+      label.style.opacity = '0';
+      setTimeout(function () { label.textContent = order[i]; label.style.opacity = '1'; }, 450);
+    }
+    orb.step(dt);
+    orb.draw();
+  })(last);
+})();
+</script>
+</body>
+</html>

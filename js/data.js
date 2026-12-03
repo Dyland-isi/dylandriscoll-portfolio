@@ -66,6 +66,7 @@ const DISCIPLINES = {
   fashion: 'fashion',
   graphic: 'graphic',
   photography: 'photography',
+  study: 'studies',
   marketing: 'marketing',
 };
 
@@ -219,6 +220,51 @@ const PROJECTS = [
     ],
   },
 
+  /* ---------------- cv ---------------- */
+  {
+    id: 'cv',
+    title: 'Curriculum vitae',
+    subtitle: 'Dylan Driscoll',
+    discipline: 'cv',
+    year: '2026',
+    cover: 'assets/docs/cv-01.jpg',
+    images: [
+      'assets/docs/cv-01.jpg',
+    ],
+    link: { href: 'assets/docs/dylan-driscoll-cv.pdf', label: 'Download (PDF)' },
+  },
+
+  /* ---------------- photography ---------------- */
+  {
+    id: 'security',
+    title: 'Security',
+    subtitle: 'Photograph',
+    discipline: 'photography',
+    year: '2026',
+    role: 'Photography',
+    cover: 'assets/photography/security.jpg',
+    images: [
+      'assets/photography/security.jpg',
+    ],
+  },
+
+  /* ---------------- studies ---------------- */
+  {
+    id: 'orb',
+    title: 'Orb',
+    subtitle: 'Particle study \u2014 listening, thinking, answering',
+    discipline: 'study',
+    year: '2026',
+    role: 'Design, build',
+    credits: 'Interface',
+    cover: 'assets/orb/cover.jpg',
+    images: [],
+    preview: 'assets/live/orb/index.html',
+    previewNote: 'Running here \u2014 it cycles the three states on its own',
+    description:
+      'Three states for one voice interface, drawn as a single particle field: settled and breathing while it listens, churning while it thinks, resolving outward as it answers. The same simulation runs on the Interface site behind the whole page.',
+  },
+
   /* ---------------- marketing ---------------- */
   {
     id: 'ty-nant',
@@ -246,32 +292,5 @@ const PROJECTS = [
       { title: 'Ninety days', body: 'Review accounts and agree the pilot; launch outreach and creative tests, tracking samples and first orders in the CRM; then review reorders, qualified enquiries and acquisition costs and agree the next stage.' },
       { title: 'Caveat', body: 'The revenue ranges are illustrative \u2014 enquiries \u00d7 conversion \u00d7 first-order value, excluding repeat orders and costs. The audiences are proposed, to test with the sales team against existing distribution and margins. The document says so on the page.' },
     ],
-  },
-  /* ---------------- photography ---------------- */
-  {
-    id: 'security',
-    title: 'Security',
-    subtitle: 'Photograph',
-    discipline: 'photography',
-    year: '2026',
-    role: 'Photography',
-    cover: 'assets/photography/security.jpg',
-    images: [
-      'assets/photography/security.jpg',
-    ],
-  },
-
-  /* ---------------- cv ---------------- */
-  {
-    id: 'cv',
-    title: 'Curriculum vitae',
-    subtitle: 'Dylan Driscoll',
-    discipline: 'cv',
-    year: '2026',
-    cover: 'assets/docs/cv-01.jpg',
-    images: [
-      'assets/docs/cv-01.jpg',
-    ],
-    link: { href: 'assets/docs/dylan-driscoll-cv.pdf', label: 'Download (PDF)' },
   },
 ];
