@@ -89,6 +89,7 @@ const PROJECTS = [
     // live rather than pictures of something live.
     slides: [
       { page: 'assets/live/interface/index.html', pin: 128, caption: 'The site, running here' },
+      { page: 'assets/live/interface-os/index.html', caption: 'Interface OS — the operating layer, five agents behind one bar' },
       { page: 'assets/live/reach/index.html', caption: 'Reach — the outbound CRM, running here' },
       { page: 'assets/live/orb/index.html', caption: 'Orb — the particle study behind the site\u2019s motion' },
     ],

@@ -1,0 +1,658 @@
+<!-- Interface OS as its web UI rendered it, saved with no scripts: it shows the state it was captured in and calls nothing. -->
+<!doctype html>
+<html lang="en" data-theme="dark" data-shell="browser"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface OS</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+
+<style>
+  /* ---------------------------------------------------------------------
+     Ported from Interface Reach's own stylesheet (app/globals.css), so the
+     two apps read as one product rather than two that happen to share a
+     founder. Reach's system is dark monochrome glass: translucent surfaces
+     over a blurred desktop, with hue removed entirely — emphasis is carried
+     by brightness, white reading as active or positive and dim as inactive.
+
+     The variable NAMES here are Jarvis's own, so none of the 4,000 lines of
+     CSS below had to change; only what each one resolves to. Where Jarvis
+     had a colour that Reach does not (green, amber, red) the hue is dropped
+     the same way Reach drops it, to a brightness.
+     --------------------------------------------------------------------- */
+  :root {
+    --surface-rgb: 16, 17, 20;
+
+    /* Reach's three glass tiers: opacity rises with how much reading a
+       surface has to carry. */
+    /* Reach runs these at 0.62/0.72/0.86 — near-opaque surfaces sitting ON
+       the vibrancy. Dylan wants the opposite: the card made of the same
+       glass as the window, held in by an edge rather than a fill. So these
+       are a tint over the desktop, not a surface. The blur below is what
+       keeps text legible; drop it and this turns to mud. */
+    --glass-1: rgba(var(--surface-rgb), 0.10);
+    --glass-2: rgba(var(--surface-rgb), 0.16);
+    --glass-3: rgba(var(--surface-rgb), 0.28);
+
+    /* Thin panels need a thick blur: at 8px the desktop reads through as
+       legible detail and fights the text. This smears it to a wash. */
+    --blur-lg: 30px;
+    --blur-md: 20px;
+
+    --edge: rgba(255,255,255,0.20);
+    --edge-hi: rgba(255,255,255,0.26);
+    --edge-soft: rgba(255,255,255,0.16);
+
+    --panel: var(--glass-2);
+    --card: var(--glass-1);
+    --card-hi: var(--glass-2);
+    --line: rgba(255,255,255,0.12);
+    --line-soft: rgba(255,255,255,0.08);
+    --panel-border: var(--edge);
+    --panel-border-hi: var(--edge-hi);
+    --card-border: var(--edge);
+    --search-border: var(--edge-soft);
+
+    --ink: #f6f6f6;
+    --ink-2: rgba(246,246,246,0.86);
+    --ink-3: rgba(246,246,246,0.68);
+    --ink-4: rgba(246,246,246,0.44);
+
+    /* Monochrome, as Reach does it: white is active or positive, mid grey
+       neutral, dim inactive or at risk. */
+    --green: #ffffff;
+    --amber: rgba(246,246,246,0.6);
+    --red: rgba(246,246,246,0.85);
+
+    --r: 22px;
+    --r-sm: 14px;
+    --r-xs: 10px;
+
+    --shadow: 0 2px 10px rgba(0,0,0,0.28);
+    --shadow-sm: 0 1px 4px rgba(0,0,0,0.22);
+
+    --font-sans: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "SF Pro Text",
+      Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  }
+
+  /* The light toggle is gone — Reach's system is dark, and a half-ported
+     light mode would be a third look rather than a second. The attribute is
+     still accepted so anything that sets it does not break; it simply
+     resolves to the same values. */
+  :root[data-theme="dark"], :root[data-theme="light"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  /* Transparent by default, and that is load-bearing: the native shell puts an
+     NSVisualEffectView behind this page, and anything painted here sits
+     BETWEEN the desktop and the cards, so backdrop-filter blurs the paint
+     instead of the desktop and the glass goes flat. A plain browser tab puts
+     nothing behind the page, so only there is a floor painted — see the boot
+     script's data-shell, set before this stylesheet is applied. */
+  html { background: transparent; }
+  html[data-shell="browser"] { background: #0b0b0d; }
+  body {
+    /* No painted color: the panels are real ~30% glass with nothing behind
+       them but whatever the window host provides. In a normal browser tab
+       that's plain white. In the native JARVIS.app shell (see macos-app/) the
+       window itself is a transparent NSWindow with an NSVisualEffectView
+       behind this page, so the glass adapts to the actual desktop behind the
+       window — not a fixed color. */
+    background: transparent;
+    color: var(--ink);
+    font: 13px/1.5 var(--mono);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .hint {
+    position: fixed; top: 24px; right: 34px; z-index: 5;
+    text-align: right; font-size: 10.5px; color: var(--ink-3); line-height: 1.8;
+  }
+  .mark { position: fixed; top: 22px; left: 0; right: 0; z-index: 4; display: grid; place-items: center; }
+  .mark img { display: block; opacity: .92; }
+
+  /* ---------- floating rail ---------- */
+  .rail {
+    position: fixed; left: 28px; top: 50%; transform: translateY(-50%); z-index: 20;
+    width: 58px; padding: 12px 0;
+    /* Outer chrome, not content: a dark, low-opacity, lightly blurred glass
+       that stays almost see-through so whatever's behind the window reads
+       clearly, rather than the near-opaque white content panel below. */
+    background: linear-gradient(180deg, rgba(10,10,14,0.01), rgba(10,10,14,0.005));
+    backdrop-filter: saturate(100%);
+    -webkit-backdrop-filter: saturate(100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 29px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1), 0 10px 28px rgba(0,0,0,0.2);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .rail button {
+    width: 38px; height: 38px; border: 0; border-radius: 12px;
+    background: transparent; cursor: pointer; color: rgba(255,255,255,0.85);
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25));
+    display: grid; place-items: center; transition: background .15s, color .15s;
+  }
+  .rail button:hover { background: rgba(255,255,255,0.7); color: var(--ink); filter: none; }
+  .rail button.on { background: var(--card-hi); color: var(--ink); filter: none; box-shadow: 0 1px 3px rgba(0,0,0,0.09); }
+
+  /* ---------- panel ---------- */
+  .panel {
+    /* Bottom inset leaves room for the command bar + status line below,
+       which now float outside the panel as their own isolated glass
+       surface instead of living inside it — see .command/.status. */
+    position: absolute; inset: 96px 40px 108px 104px;
+    /* Content, not chrome: opaque so everything inside stays fully legible.
+       The transparency lives in the rail and the window edges around this,
+       not here. */
+    background: rgba(var(--surface-rgb), 0.97);
+    backdrop-filter: blur(6px) saturate(105%);
+    -webkit-backdrop-filter: blur(6px) saturate(105%);
+    border: 1px solid var(--panel-border);
+    border-radius: 22px;
+    box-shadow:
+      inset 0 1px 0 var(--panel-border-hi),
+      0 2px 6px rgba(0,0,0,0.08), 0 30px 70px rgba(0,0,0,0.20);
+    padding: 26px 28px 22px;
+    display: flex; flex-direction: column; gap: 18px;
+    overflow: hidden;
+  }
+
+  .head { display: flex; align-items: flex-start; gap: 28px; }
+  .brandblock { width: 200px; flex-shrink: 0; }
+  .brandblock h1 { font-size: 15px; font-weight: 500; letter-spacing: 0.17em; }
+  .brandblock p { margin-top: 4px; font-size: 10px; letter-spacing: 0.16em; color: var(--ink-3); }
+  .greet { flex: 1; min-width: 0; }
+  .greet h2 { font-size: 19px; font-weight: 400; letter-spacing: -0.01em; }
+  .greet p { margin-top: 5px; font-size: 12px; color: var(--ink-3); }
+
+  .headtools { display: flex; align-items: center; gap: 10px; }
+  .search {
+    display: flex; align-items: center; gap: 9px;
+    width: 258px; height: 40px; padding: 0 14px;
+    background: rgba(var(--surface-rgb), 0.85);
+    backdrop-filter: blur(6px) saturate(105%);
+    -webkit-backdrop-filter: blur(6px) saturate(105%);
+    border: 1px solid var(--search-border);
+    border-radius: 20px; box-shadow: inset 0 1px 0 var(--search-border);
+  }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 12px; }
+  .search input::placeholder { color: var(--ink-3); }
+  .circle {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--card-hi); border: 1px solid var(--line);
+    display: grid; place-items: center; cursor: pointer; color: var(--ink-2);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .circle:hover { color: var(--ink); }
+  .avatar { background: linear-gradient(180deg, #eaeaea, #dedede); font-size: 10.5px; letter-spacing: .06em; }
+
+  /* ---------- grid ---------- */
+  .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 186px minmax(0, 1fr) 292px; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
+  .col.scroll { overflow-y: auto; }
+  .col.scroll::-webkit-scrollbar { width: 6px; }
+  .col.scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 3px; }
+
+  .card {
+    background: rgba(var(--surface-rgb), 0.92);
+    backdrop-filter: blur(4px) saturate(104%);
+    -webkit-backdrop-filter: blur(4px) saturate(104%);
+    border: 1px solid var(--card-border);
+    border-radius: var(--r);
+    box-shadow: inset 0 1px 0 var(--card-border), 0 1px 3px rgba(0,0,0,0.045);
+  }
+  .card.pad { padding: 15px 16px 14px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 0; }
+  .card-head h3, .stat h3 { font-size: 9.5px; letter-spacing: 0.15em; color: var(--ink-2); font-weight: 500; }
+  .dots { color: var(--ink-4); letter-spacing: .08em; }
+
+  .stat b { display: block; margin-top: 12px; font-size: 25px; font-weight: 400; letter-spacing: -0.02em; }
+  .stat b small { font-size: 11px; color: var(--ink-3); margin-left: 4px; letter-spacing: 0; }
+  .stat .sub { margin-top: 3px; font-size: 9.5px; letter-spacing: 0.13em; }
+  .stat .sub.ok { color: var(--green); }
+  .stat .sub.warn { color: var(--amber); }
+  .stat .sub.dim { color: var(--ink-3); }
+  .spark { margin-top: 12px; display: block; width: 100%; height: 26px; }
+  .meter { margin-top: 12px; height: 3px; background: rgba(0,0,0,0.08); border-radius: 2px; }
+  .meter i { display: block; height: 100%; background: var(--ink-2); border-radius: 2px; }
+
+  /* ---------- brain ---------- */
+  .brain { display: flex; flex-direction: column; min-height: 0; }
+  .synced { font-size: 10px; color: var(--ink-3); display: flex; align-items: center; gap: 7px; }
+  .synced i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  /* The orb card is no longer a direct grid child (it sits in the middle
+     column now), so it has to carry its own height or .brainwrap's flex:1
+     resolves against nothing and the orb never renders. */
+  .card.brain { display: flex; flex-direction: column; min-height: 300px; flex: 0 0 auto; }
+  .brainwrap { flex: 1; min-height: 0; position: relative; }
+  #brain { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .braintools {
+    align-self: center; margin: 0 0 16px;
+    display: flex; align-items: center; gap: 4px;
+    background: var(--card-hi); border: 1px solid var(--line);
+    border-radius: 22px; padding: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .braintools button {
+    height: 32px; border: 0; background: none; cursor: pointer; color: var(--ink-2);
+    font: inherit; font-size: 11.5px; padding: 0 12px; border-radius: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .braintools button:hover { background: rgba(0,0,0,0.045); color: var(--ink); }
+  .braintools .divider { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+
+  /* ---------- lists ---------- */
+  .listitem { display: flex; align-items: flex-start; gap: 10px; padding: 11px 16px; border-top: 1px solid var(--line-soft); cursor: pointer; }
+  .listitem:hover { background: rgba(0,0,0,0.018); }
+  .listitem[draggable="true"] { cursor: grab; }
+  .listitem.dragging { opacity: 0.4; }
+  .bullet { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .listitem .body { flex: 1; min-width: 0; }
+  .listitem .t { display: block; font-size: 12px; }
+  .listitem .s { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+  .listitem .go { color: var(--ink-4); font-size: 13px; }
+  .listitem:hover .go { color: var(--ink-2); }
+  .more { padding: 11px 16px; border-top: 1px solid var(--line-soft); font-size: 11px; color: var(--ink-3); }
+
+  .action { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-top: 1px solid var(--line-soft); font-size: 12px; cursor: pointer; }
+  .action:hover { background: rgba(0,0,0,0.018); }
+  .action .plus { color: var(--ink-3); font-size: 15px; line-height: 1; }
+  .action:hover .plus { color: var(--ink); }
+
+  /* ---------- command bar ----------
+     Isolated below the panel — its own floating glass surface sitting
+     directly on the window/vibrancy behind it, the same structural pattern
+     as .rail, rather than a flex child living inside the panel's own
+     glass. */
+  .command {
+    position: fixed; left: 104px; right: 40px; bottom: 32px; z-index: 15;
+    display: flex; align-items: center; gap: 14px;
+    height: 62px; padding: 0 10px 0 22px;
+    /* Much lower opacity + heavier blur than .card/.panel/.search — those
+       are "content" glass (near-opaque, legible against anything). This
+       is "chrome" glass like .rail: what's behind it should actually show
+       through, heavily blurred so text stays readable regardless. */
+    background: rgba(var(--surface-rgb), 0.08);
+    backdrop-filter: blur(26px) saturate(170%);
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
+    /* Same edge treatment as .rail — a faint flat border and outer drop
+       shadow only, no inset top highlight. The old inset sheen used
+       --command-border, which is rgba(255,255,255,0.8) in light mode —
+       a genuinely bright white rim, not the faint edge chrome elements
+       like .rail actually have. */
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 31px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1), 0 10px 28px rgba(0,0,0,0.2);
+    transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  /* A task being dragged over the command bar — see wireTaskHandoff(). */
+  .command.drop-target {
+    border-color: var(--green);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1), 0 10px 28px rgba(0,0,0,0.2), 0 0 0 3px rgba(63,185,80,0.25);
+  }
+  .command .spark-icon { color: var(--ink-3); flex-shrink: 0; display: flex; }
+  .command input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; }
+  .command input::placeholder { color: var(--ink-3); }
+  .livebtn { font: inherit; font-size: 10px; letter-spacing: .14em; cursor: pointer; flex: 0 0 auto;
+    color: rgba(255,255,255,0.72); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px; padding: 7px 12px; margin-right: 8px; }
+  .livebtn:hover { color: #fff; }
+  .livebtn.on { color: #fff; background: rgba(63,185,80,0.4); border-color: rgba(63,185,80,0.8); }
+  .voicebtn {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.06);
+    background: linear-gradient(180deg, #e7e7e7, #d9d9d9);
+    display: grid; place-items: center; cursor: pointer; color: var(--ink-2);
+    transition: background .2s, color .2s, box-shadow .2s;
+  }
+  .voicebtn:hover { color: var(--ink); }
+  .voicebtn.listening { background: linear-gradient(180deg, #d8ecdb, #c6e3ca); color: #2c7a3a; box-shadow: 0 0 0 4px rgba(63,185,80,0.14); }
+  .voicebtn.thinking { background: linear-gradient(180deg, #f6e7d1, #efd9b6); color: #9a6413; }
+  .voicebtn.speaking { background: linear-gradient(180deg, #dfe7f5, #cdd9ee); color: #34518c; }
+  .voicebtn .bars { display: flex; align-items: center; gap: 2px; height: 14px; }
+  .voicebtn .bars i { width: 2px; height: 12px; background: currentColor; border-radius: 1px; transform-origin: center; animation: eq 1.1s ease-in-out infinite; }
+  .voicebtn .bars i:nth-child(1) { animation-delay: 0s; }
+  .voicebtn .bars i:nth-child(2) { animation-delay: .16s; }
+  .voicebtn .bars i:nth-child(3) { animation-delay: .32s; }
+  .voicebtn .bars i:nth-child(4) { animation-delay: .48s; }
+  @keyframes eq { 0%,100% { transform: scaleY(.4) } 50% { transform: scaleY(1) } }
+  .voicebtn.idle .bars i { animation: none; transform: scaleY(.55); }
+
+  .status { position: fixed; left: 104px; right: 40px; bottom: 98px; z-index: 15; display: flex; justify-content: center; pointer-events: none; }
+  .status span { font-size: 10px; letter-spacing: 0.2em; color: var(--ink-3); }
+
+  /* ---------- transcript ---------- */
+  .stream { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 16px 18px 20px; }
+  .stream::-webkit-scrollbar { width: 6px; }
+  .stream::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 3px; }
+  .msg { max-width: 640px; }
+  .msg .who { font-size: 9px; letter-spacing: 0.24em; color: var(--ink-3); margin-bottom: 4px; }
+  .msg.you { align-self: flex-end; text-align: right; }
+  .msg .txt { font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; }
+  .msg.you .txt { color: var(--ink-2); }
+  .msg.interim .txt { color: var(--ink-3); font-style: italic; }
+  .cite { font-size: 9.5px; color: var(--ink-3); margin-left: 1px; }
+
+  /* ---------- conversation sidebar (Talk view only) ---------- */
+  .convo-sidebar { flex: 0 0 auto; width: 220px; display: flex; flex-direction: column; min-height: 0;
+    transition: width .15s ease; }
+  .convo-sidebar.collapsed { width: 44px; }
+  .convo-sidebar-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 10px; }
+  .convo-toggle { cursor: pointer; color: var(--ink-3); padding: 4px 6px; border-radius: 6px; }
+  .convo-toggle:hover { color: var(--ink); background: var(--line-soft); }
+  .convo-new { cursor: pointer; color: var(--ink-2); font-size: 11px; letter-spacing: .06em; }
+  .convo-new:hover { color: var(--ink); }
+  .convo-list { flex: 1; overflow-y: auto; padding: 0 6px 10px; }
+  .convo-row { padding: 8px 8px; border-radius: 8px; cursor: pointer; margin-bottom: 2px; }
+  .convo-row:hover { background: var(--line-soft); }
+  .convo-row.active { background: var(--card-hi); border: 1px solid var(--line); }
+  .convo-row .t { font-size: 12px; color: var(--ink); overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; display: block; }
+  .convo-row .s { font-size: 10.5px; color: var(--ink-3); display: block; margin-top: 2px; }
+  .convo-sidebar.collapsed .convo-list, .convo-sidebar.collapsed .convo-new { display: none; }
+
+  /* ---------- research sources ---------- */
+  .sources-strip { display: flex; gap: 10px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; }
+  .sources-strip::-webkit-scrollbar { height: 5px; }
+  .sources-strip::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 3px; }
+  .src-wrap { position: relative; flex: 0 0 auto; }
+  .src-num { position: absolute; top: 6px; left: 6px; z-index: 1; font-size: 9px; color: var(--ink-3);
+    background: var(--card-hi); border: 1px solid var(--line); border-radius: 999px; width: 15px; height: 15px;
+    display: flex; align-items: center; justify-content: center; }
+  .src-card { display: block; width: 200px; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--r); overflow: hidden; text-decoration: none; color: inherit; }
+  .src-card:hover { border-color: var(--ink-4); }
+  .src-img { display: block; width: 100%; height: 96px; object-fit: cover; background: var(--line-soft); }
+  .src-title { font-size: 11.5px; line-height: 1.4; color: var(--ink); padding: 8px 10px 2px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .src-meta { font-size: 9.5px; color: var(--ink-3); padding: 0 10px; }
+  .src-desc { font-size: 10px; line-height: 1.4; color: var(--ink-2); padding: 4px 10px 10px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---------- marketing queue ---------- */
+  .sub.ok { color: var(--green); }
+  .sub.bad { color: var(--red); }
+  .sub.dim { color: var(--ink-3); }
+  .mq-body { font-size: 12px; line-height: 1.5; color: var(--ink-2); white-space: pre-wrap; }
+  .mq-edit { width: 100%; min-height: 60px; font: 12px/1.5 var(--mono); color: var(--ink);
+    background: var(--card-hi); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; }
+
+  /* ---------- settings ---------- */
+  .field { margin-bottom: 20px; }
+  .field label { display: block; font-size: 9.5px; letter-spacing: 0.16em; color: var(--ink-2); margin-bottom: 7px; }
+  .field .r { display: flex; gap: 8px; }
+  .field input, .field select {
+    flex: 1; min-width: 0; background: var(--card-hi); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 12px; color: var(--ink); outline: 0;
+  }
+  .btn { border: 1px solid var(--line); background: var(--card-hi); color: var(--ink-2); border-radius: 10px; padding: 10px 15px; font: inherit; font-size: 11px; letter-spacing: .1em; cursor: pointer; white-space: nowrap; }
+  .btn:hover { color: var(--ink); }
+  .hintline { font-size: 11px; color: var(--ink-3); margin-top: 8px; line-height: 1.7; }
+  .res { font-size: 11px; margin-top: 9px; color: var(--ink-2); line-height: 1.7; }
+
+  /* Brain */
+  .brainbody { font-size: 12px; color: var(--ink-2); line-height: 1.75; }
+  .brainbody > div { margin-top: 6px; }
+  /* Overrides the unrelated .bullet rule above (the small round dot used in
+     task-list rows) — without this reset, its width/height/border-radius
+     collapse each Brain line to a 7px box while the text itself keeps its
+     full size and overflows on top of the following lines. */
+  .brainbody .bullet {
+    width: auto; height: auto; min-height: 0; border-radius: 0; margin-top: 6px;
+    flex-shrink: initial; padding-left: 14px; position: relative;
+  }
+  .brainbody .bullet::before {
+    content: ''; position: absolute; left: 3px; top: 9px;
+    width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3);
+  }
+  .brainbody b { color: var(--ink-1); font-weight: 500; }
+
+  /* Activity */
+  .act {
+    display: flex; align-items: baseline; gap: 10px;
+    font-size: 12px; color: var(--ink-2);
+    padding: 7px 0; border-bottom: 1px solid var(--hair);
+  }
+  .act:last-child { border-bottom: 0; }
+  .act .tick { color: var(--ok, #4a7); width: 10px; flex: none; }
+  .act .what { flex: 1; line-height: 1.6; }
+  .act .when { font-size: 10px; color: var(--ink-3); flex: none; }
+  .act.pending .tick { color: var(--ink-3); }
+  .act.pending .what { color: var(--ink-3); }
+  .act.bad .tick { color: #c66; }
+
+  /* Permission tiers */
+  .permit {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 9px 0; border-bottom: 1px solid var(--hair);
+  }
+  .permit:last-child { border-bottom: 0; }
+  .permitname { font-size: 11px; letter-spacing: .06em; color: var(--ink-1); }
+  .permitname span {
+    display: block; letter-spacing: 0; font-size: 11px;
+    color: var(--ink-3); margin-top: 3px;
+  }
+  .permit select { width: 128px; flex: none; }
+  .res.bad { color: var(--red); }
+  .res.good { color: var(--green); }
+  .empty { padding: 34px; text-align: center; color: var(--ink-3); font-size: 12px; }
+
+  .wake {
+    position: fixed; inset: 0; z-index: 60; background: #fff; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  }
+  .wake-mark img { display: block; width: 132px; height: auto; filter: grayscale(1); opacity: .92; }
+  .wake-pct {
+    font-size: 13px; font-weight: 500; letter-spacing: 0.32em; color: #adadad;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- mobile ----------
+     Below this width the desktop layout has nowhere to put the rail or the
+     three-column grid — this collapses to one stacked column and turns the
+     floating rail into a bottom tab bar, the pattern phone users already
+     know from every other app. Desktop layout above the breakpoint is
+     untouched. */
+  @media (max-width: 768px) {
+    .hint { display: none; }
+    /* Pushed down from the top edge (14px) rather than sitting right at it —
+       on a real notched/Dynamic-Island phone (or a device-frame mockup
+       render of this view) content that close to the top edge sits right
+       under the notch and reads as clipped. */
+    .mark { top: 56px; }
+    .mark img { width: 64px; }
+
+    .rail {
+      left: 12px; right: 12px; top: auto; bottom: 12px; transform: none;
+      width: auto; height: 58px; padding: 0 6px;
+      flex-direction: row; justify-content: space-around; border-radius: 22px;
+    }
+
+    .panel {
+      position: absolute; inset: 106px 10px 82px 10px;
+      padding: 16px 14px 14px;
+    }
+
+    .head { flex-direction: column; align-items: stretch; gap: 14px; }
+    .brandblock { width: auto; }
+    .headtools { width: 100%; }
+    .search { width: 100%; }
+
+    /* .grid's three top-level children (the stat-cards .col, .card.brain,
+       and the priorities .col) sit side by side in three named grid columns
+       on desktop. Naively narrowing that to grid-template-columns:1fr for
+       mobile does NOT turn them into three clean stacked rows the way it
+       looks like it should: two separate, compounding CSS Grid pitfalls
+       both had to go before that worked —
+       (1) .col's own min-height:0 plus .col.scroll's overflow-y:auto make
+           Grid treat their automatic minimum size as 0 for auto-row-track
+           sizing, collapsing the row track itself to near-nothing regardless
+           of actual content (this is what was hiding the CALENDAR/EMAIL
+           cards and the priorities list entirely);
+       (2) fixing #1 with alignment tricks (align-self:start, explicit
+           height/overflow overrides) stopped the collapse but then let each
+           item's real content overflow its own still-tiny row track and
+           visually overlap the next one, because a later sibling's row
+           still starts from the position the (broken) track math computed,
+           not from where the previous item's content actually ends.
+       display:grid's row-track concept is the wrong tool for a single
+       column entirely — switching to a plain vertical flex stack sidesteps
+       both problems at once: no row tracks to mis-size, so no separate fix
+       needed for either. flex-shrink:0 on the direct children stops the
+       inverse failure (everything getting uniformly squashed to fit
+       .panel's fixed height instead of genuinely overflowing) — .grid's own
+       overflow-y:auto below is what's supposed to handle that overflow, by
+       scrolling past it, not by shrinking content to hide it. */
+    .grid { display: flex; flex-direction: column; overflow-y: auto; padding-bottom: 74px; }
+    .grid > * { flex-shrink: 0; }
+    .grid > .col[style*="grid-column"] { grid-column: auto; }
+
+    /* On desktop .brainwrap's flex:1 fills whatever height the 3-column
+       grid's tallest column leaves it. Single-column mobile has no such
+       column to inherit height from, so with nothing else set it collapses
+       to 0 and the orb never renders at all.
+       A min-height on .brainwrap alone isn't enough to fix this: .card.brain
+       is itself an auto-sized grid row, and Grid's intrinsic-size pass for
+       an auto row doesn't account for a flex child's min-height (flex-basis
+       is 0 per the flex:1 shorthand, which is what that pass actually
+       measures) — so the row stays short regardless, and the overflowing
+       content spills into the card below rather than growing the row. Giving
+       the card itself a definite height sidesteps that: with a definite
+       parent height, .brainwrap's flex:1 resolves against something real. */
+    .card.brain { height: 330px; }
+
+    .command { position: fixed; left: 10px; right: 10px; bottom: 82px; z-index: 10; }
+    .status { display: none; }
+
+    .wake-mark img { width: 96px; }
+    .wake-pct { font-size: 11px; }
+  }
+
+  /* ---------- Reach's glass, applied ---------- */
+  body, input, textarea, select, button { font-family: var(--font-sans); }
+  /* No position here. .panel is position:absolute with inset 96px 40px 108px
+     104px, and forcing it to relative made those insets offsets rather than
+     edges: it became full-window width, shifted 104px right by the rail inset,
+     and pushed the right-hand column off the screen. .card sets its own
+     position below. */
+  .card, .panel {
+    /* The window's own glass, with a slight edge — no gradient sheen and no
+       lit bevel, both of which only read as a surface. */
+    background: var(--glass-1);
+    -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(118%);
+    backdrop-filter: blur(var(--blur-lg)) saturate(118%);
+    border: 1px solid var(--edge-soft);
+    border-radius: var(--r);
+    box-shadow: none;
+  }
+  /* With only a 10% fill, legibility rests on the blur and on the text's own
+     contrast. This is the cheap insurance for a bright desktop behind. */
+  .card h3, .card .t, .card .v, .card .landed, .card .dz-title,
+  .card .s, .card .sub, .card .hintline, .card .dz-sub, .card .empty,
+  .card .ingest-report, .card .k, .card label, .card .action {
+    text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+  }
+  .card { position: relative; }
+  .card::before, .panel::before { content: none; }
+  /* Without backdrop-filter the translucent tiers turn to mud, so swap in a
+     solid surface rather than ship something unreadable. */
+  @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+    .card, .panel { background: rgba(18,18,20,0.92); }
+  }
+  .listitem { border-top-color: var(--line-soft); }
+  /* An email address or a subject line with no spaces in it would otherwise
+     set a min-content width wider than the column it lives in. */
+  .card, .listitem, .dz-sub, .hintline, .landed { min-width: 0; overflow-wrap: anywhere; }
+  .btn { background: rgba(255,255,255,0.06); border-color: var(--edge-soft); color: var(--ink-2); }
+  .btn:hover { background: rgba(255,255,255,0.1); color: var(--ink); }
+  .btn[disabled] { opacity: .4; cursor: default; }
+
+  /* ---------- Outreach drop zone ---------- */
+  .dropzone {
+    border: 1px dashed var(--line); border-radius: 14px; background: var(--card);
+    padding: 34px 20px; text-align: center; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .dropzone:hover { border-color: var(--ink-4); }
+  /* Same green edge the command bar uses for a drag, so a drag reads the
+     same way wherever you do it. */
+  .dropzone.over {
+    border-color: var(--green); border-style: solid; background: var(--card-hi);
+    box-shadow: 0 0 0 3px rgba(63,185,80,0.18);
+  }
+  .dzrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .dzrow { grid-template-columns: 1fr; } }
+  /* What Jarvis says back after a drop — the one line you actually read. */
+  .landed { font-size: 15px; color: var(--ink); line-height: 1.5; }
+  .dropzone .dz-title { font-size: 13px; color: var(--ink); }
+  .dropzone .dz-sub { font-size: 11px; color: var(--ink-3); margin-top: 7px; line-height: 1.7; }
+  .dropzone.busy { opacity: .55; pointer-events: none; }
+  .ingest-report {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.75;
+    white-space: pre-wrap; word-break: break-word; color: var(--ink-2);
+    background: var(--panel); border: 1px solid var(--line-soft); border-radius: 10px;
+    padding: 12px 14px; margin-top: 12px; max-height: 320px; overflow: auto;
+  }
+  .statline { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 4px; }
+  .statline > div { display: flex; flex-direction: column; gap: 3px; }
+  .statline .k { font-size: 10px; letter-spacing: .12em; color: var(--ink-3); }
+  .statline .v { font-size: 19px; color: var(--ink); }
+</style>
+<style>/* Glass over the portfolio, not over a desktop: the page behind
+   it is the backdrop, so every surface of its own comes off and the
+   app's translucent panels composite straight onto the black. */
+html, body { background: transparent !important; }
+#wake, .wake { display: none !important; }</style>
+</head>
+<body data-stage="rendered">
+
+
+<div class="hint">Drag panels to rearrange · Handles resize<br>Double-click empty space for a note</div>
+
+<div class="mark"><img src="logo.svg" alt="Interface" width="104"></div>
+
+<nav class="rail" id="rail"><button data-view="home" class="on" title="Home"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"></path></svg></button><button data-view="talk" class="" title="Conversation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H7l-4 3v-5.5A8 8 0 0113 4a8 8 0 018 8z"></path></svg></button><button data-view="agents" class="" title="Agents"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"></path><circle cx="17" cy="7" r="2.3"></circle><path d="M15 20c.2-2.6 1.6-4.5 3.5-5"></path></svg></button><button data-view="outreach" class="" title="Outreach"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9 6 9-6"></path><rect x="3" y="5" width="18" height="14" rx="2"></rect></svg></button><button data-view="settings" class="" title="Settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path></svg></button></nav>
+
+<main class="panel">
+  <div class="head">
+    <div class="brandblock">
+      <h1>INTERFACE OS</h1>
+      <p>AI OPERATING SYSTEM</p>
+    </div>
+    <div class="greet">
+      <h2 id="greeting">Good afternoon, Sir.</h2>
+      <p id="greetSub">5 items need your attention.</p>
+    </div>
+    <div class="headtools">
+      <div class="search">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a2a2a2" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="ask" placeholder="Ask anything..." autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"><div class="col scroll"><div class="card pad"><div class="card-head" style="padding:0"><h3>AGENTS</h3><span class="sub dim">5 idle</span></div><div class="hintline" style="margin-top:6px">Ask in the bar below and the right one picks it up, or open one to talk to it directly.</div><div style="height:8px"></div><div class="listitem" data-agent-open="analyst" style="align-items:flex-start"><span class="bullet" style="background:var(--ink-4)"></span><span class="body"><span class="t">Analyst</span><span class="s">Reviews memory, tasks, goals, and people data for insight.</span></span><span class="go">→</span></div><div class="listitem" data-agent-open="creative" style="align-items:flex-start"><span class="bullet" style="background:var(--ink-4)"></span><span class="body"><span class="t">Creative</span><span class="s">Drafts notes and creative material in the vault.</span></span><span class="go">→</span></div><div class="listitem" data-agent-open="developer" style="align-items:flex-start"><span class="bullet" style="background:var(--ink-4)"></span><span class="body"><span class="t">Developer</span><span class="s">Writes and edits code, runs commands, works with files and GitHub.</span></span><span class="go">→</span></div><div class="listitem" data-agent-open="operator" style="align-items:flex-start"><span class="bullet" style="background:var(--ink-4)"></span><span class="body"><span class="t">Operator</span><span class="s">Handles scheduling, messaging, and operational tasks.</span></span><span class="go">→</span></div><div class="listitem" data-agent-open="research" style="align-items:flex-start"><span class="bullet" style="background:var(--ink-4)"></span><span class="body"><span class="t">Research</span><span class="s">Searches and synthesizes information from the vault and the web.</span></span><span class="go">→</span></div></div></div><div class="col scroll"><div class="card brain"><div class="card-head"><h3>INTERFACE</h3><span class="synced">listening <i></i></span></div><div class="brainwrap"><canvas id="brain" width="1080" height="403"></canvas></div></div><div class="dzrow"><div class="card pad"><div class="card-head" style="padding:0"><h3>CONTACTS</h3><span class="sub dim">736 held</span></div><div style="height:12px"></div><div class="dropzone" id="dzContacts"><div class="dz-title">Drop a contact list</div><div class="dz-sub">A .csv of companies you have not reached yet. Stored, never sent — a contact with nothing written for it has nothing to send.</div></div></div><div class="card pad"><div class="card-head" style="padding:0"><h3>MESSAGES</h3><span class="sub dim">706 held</span></div><div style="height:12px"></div><div class="dropzone" id="dzMessages"><div class="dz-title">Drop the outreach copy</div><div class="dz-sub">A .docx or .csv of the emails themselves. Matched to contacts by company name.</div></div></div></div><div class="card pad" style="margin-top:14px"><div class="card-head" style="padding:0"><h3>PIPELINE</h3><span class="sub ok">AUTOPILOT ARMED</span></div><div class="statline" style="margin-top:14px"><div><span class="k">CONTACTS</span><span class="v">736</span></div><div><span class="k">MESSAGES</span><span class="v">706</span></div><div><span class="k">READY</span><span class="v">1</span></div><div><span class="k">QUEUED</span><span class="v">259</span></div><div><span class="k">SENT</span><span class="v">1059</span></div></div><div class="hintline">30 contacts waiting on copy. A lead only enters the queue once it has both.</div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" id="promoteBtn">QUEUE 1 READY LEAD</button><button type="button" class="btn" data-view-go="outreach">OPEN THE QUEUE</button></div></div></div><div class="col scroll"><div class="card pad" style="margin-top:14px"><div class="card-head" style="padding:0"><h3>RESEARCH</h3><span class="sub dim">IDLE</span></div><div class="hintline" style="margin-top:6px">Finds and qualifies new leads against your brief. It reports back — it never queues or sends anything itself.</div><div style="height:10px"></div><textarea id="researchInput" class="mq-edit" rows="3" placeholder="Ask Research for something…"></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" id="researchSend">SEND TO RESEARCH</button><button type="button" class="btn" data-agent-open="research">OPEN THREAD</button></div><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-preset="0" style="font-size:10px">Find 10 clothing manufacturers</button><button type="button" class="btn" data-preset="1" style="font-size:10px">Find 10 component suppliers</button><button type="button" class="btn" data-preset="2" style="font-size:10px">Who is worth chasing?</button></div></div><div class="card pad" style="margin-top:14px"><div class="card-head" style="padding:0"><h3>NEEDS YOUR APPROVAL</h3></div><div style="height:8px"></div><div class="listitem"><span class="body"><span class="t">outreach_send_live</span><span class="s">sends real cold emails to real companies</span></span><span style="display:flex;gap:6px"><button type="button" class="btn" data-confirmation-approve="627">ALLOW</button><button type="button" class="btn" data-confirmation-deny="627">DENY</button></span></div></div></div></div>
+
+</main>
+
+<!-- Isolated below the panel, its own floating glass surface rather than
+     nested inside the panel's — same structural idea as .rail. -->
+<div class="status"><span id="voiceStatus"></span></div>
+
+<form class="command" id="command">
+  <span class="spark-icon">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+      <path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6L4.5 11l5.6-1.9z"></path>
+    </svg>
+  </span>
+  <input id="commandInput" placeholder="What would you like me to do?" autocomplete="off">
+  <button type="button" class="livebtn" id="liveBtn" title="Live voice conversation">LIVE</button>
+  <button type="button" class="voicebtn idle" id="voiceBtn" title="Voice">
+    <span class="bars"><i></i><i></i><i></i><i></i></span>
+  </button>
+</form>
+
+</body></html>
