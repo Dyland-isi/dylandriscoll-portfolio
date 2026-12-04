@@ -657,4 +657,10 @@ html, body { background: rgba(255,255,255,0.055) !important; }
   </button>
 </form>
 
+<script src="brain.js"></script>
+<script>
+/* Only the orb runs. The rest of the app's script polls its API and
+   re-renders #grid wholesale, which would replace this markup; the
+   brain module is self-contained and wants nothing but #brain. */
+</script>
 </body></html>
