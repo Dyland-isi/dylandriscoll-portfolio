@@ -964,6 +964,9 @@ a { color: inherit; text-decoration: none; }
   overflow: hidden;
   background: var(--bg-elev);
   border: 1px solid var(--line-soft);
+  /* Rounded like the windows they are. overflow: hidden above is what
+     makes the corner actually clip a live frame, not just the border. */
+  border-radius: 10px;
 }
 
 .slide__sheet img { display: block; width: 100%; height: auto; }
@@ -1091,3 +1094,11 @@ a { color: inherit; text-decoration: none; }
 
 /* the frames themselves must not paint a page background either */
 .slide__frame, .item__live-frame { background: transparent; }
+
+/* a scaled iframe paints outside a rounded parent on its own, so the
+   corner has to be on the frame as well */
+.slide__frame { border-radius: 10px; }
+
+@media (max-width: 768px) {
+  .slide__sheet, .slide__frame { border-radius: 8px; }
+}
