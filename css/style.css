@@ -970,7 +970,9 @@ a { color: inherit; text-decoration: none; }
 
 /* a live page is laid out wide and scaled down into the column, so it
    keeps a desktop layout instead of collapsing to a phone one */
-.slide__sheet--live { aspect-ratio: 16 / 10; background: #fff; }
+/* A live page brings its own surface; the sheet underneath it is only
+   a frame. White here was showing through anything transparent. */
+.slide__sheet--live { aspect-ratio: 16 / 10; background: transparent; }
 
 .slide__frame {
   position: absolute;
@@ -1086,3 +1088,6 @@ a { color: inherit; text-decoration: none; }
   .wordmark { font-size: 9px; letter-spacing: 0.06em; }
   .nav a { font-size: 9px; letter-spacing: 0.05em; }
 }
+
+/* the frames themselves must not paint a page background either */
+.slide__frame, .item__live-frame { background: transparent; }
