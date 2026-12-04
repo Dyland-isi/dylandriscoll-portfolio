@@ -90,9 +90,7 @@ const PROJECTS = [
     slides: [
       { page: 'assets/live/interface/index.html', pin: 128, caption: 'The site, running here' },
       { image: 'assets/interface-os/app.jpg', caption: 'Interface OS — the operating layer, five agents behind one bar' },
-      { image: 'assets/reach/native.jpg', caption: 'Reach — the outbound CRM, as a native app' },
-      { image: 'assets/reach/outreach.jpg', caption: 'Reach — one draft tailored per business' },
-      { image: 'assets/reach/pipeline.jpg', caption: 'Reach — every niche as its own contact sheet' },
+      { page: 'assets/live/reach/index.html', caption: 'Reach — the outbound CRM, running here' },
       { page: 'assets/live/orb/index.html', caption: 'Orb — the particle study behind the site\u2019s motion' },
     ],
     description:
