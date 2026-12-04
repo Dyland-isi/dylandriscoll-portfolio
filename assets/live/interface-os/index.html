@@ -599,9 +599,12 @@
   .statline .k { font-size: 10px; letter-spacing: .12em; color: var(--ink-3); }
   .statline .v { font-size: 19px; color: var(--ink); }
 </style>
-<style>/* The app is light glass: its panels are translucent over its own
-   surface, so taking that away left them on black and the ink and the
-   logo went with it. Only the wake overlay stays hidden. */
+<style>/* One flat colour at low opacity behind the app, nothing else.
+   Glass needs something to sit over or it renders as a dark rectangle;
+   a gradient or a wallpaper is the thing we did not want, so this is a
+   single even field and the panels refract that. */
+html, body { background: rgba(255,255,255,0.055) !important; }
+.atmos { display: none !important; }
 #wake, .wake { display: none !important; }</style>
 </head>
 <body data-stage="rendered">
