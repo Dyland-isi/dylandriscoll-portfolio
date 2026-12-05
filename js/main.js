@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '63';
+const ASSET_VERSION = '65';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -863,6 +863,13 @@ function asset(url) {
           sheet.appendChild(sim);
         }
 
+        // open a page full screen, at its own proportions
+        sheet.classList.add('is-openable');
+        sheet.addEventListener('click', function () {
+          if (sl.image) openPage(sl.image, i + 1, total);
+          else openLivePage(sl.page, sl.pin, i + 1, total);
+        });
+
         var num = el('span', 'slide__num', pad(i + 1) + ' / ' + pad(total));
         fig.appendChild(sheet);
 
@@ -903,6 +910,96 @@ function asset(url) {
     nav.appendChild(a2);
     root.parentNode.appendChild(nav);
   }
+
+
+  /* ================================================================
+     FULL-SCREEN PAGE
+     A page opened from a deck fills the screen without being reshaped:
+     the image is sized by its own ratio against the viewport's, so a
+     tall sheet is bounded by the height and a wide one by the width,
+     and neither is cropped or stretched.
+  ================================================================ */
+  var lightbox = null;
+
+  function closePage() {
+    if (!lightbox) return;
+    lightbox.classList.remove('is-open');
+    document.documentElement.style.overflow = '';
+    var node = lightbox;
+    setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 240);
+    lightbox = null;
+  }
+
+  function openPage(src, index, total) {
+    closePage();
+    var box = el('div', 'lightbox');
+    var img = el('img', 'lightbox__img');
+    img.src = asset(src);
+    img.alt = 'Page ' + index + ' of ' + total;
+    var cap = el('div', 'lightbox__cap', pad(index) + ' / ' + pad(total));
+    var close = el('button', 'lightbox__close', '\u00d7');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+
+    box.appendChild(img);
+    box.appendChild(cap);
+    box.appendChild(close);
+    box.addEventListener('click', closePage);
+    document.body.appendChild(box);
+    document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(function () { box.classList.add('is-open'); });
+    lightbox = box;
+  }
+
+
+  /* A live page opened full screen: laid out at a desktop width and scaled
+     to fit, so it keeps a 16:10 window rather than reflowing to whatever
+     shape the screen happens to be. */
+  function openLivePage(src, pin, index, total) {
+    closePage();
+    var box = el('div', 'lightbox lightbox--live');
+    var stage = el('div', 'lightbox__stage');
+    var frame = document.createElement('iframe');
+    frame.className = 'lightbox__frame';
+    frame.src = asset(src);
+    frame.setAttribute('scrolling', 'no');
+    frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
+    frame.setAttribute('allow', 'autoplay');
+    frame.addEventListener('load', function () { pinToTop(frame, pin); });
+
+    var W = 1440, H = 900;
+    var fit = function () {
+      var availW = window.innerWidth * 0.92;
+      var availH = window.innerHeight * 0.86;
+      var k = Math.min(availW / W, availH / H);
+      stage.style.width = Math.round(W * k) + 'px';
+      stage.style.height = Math.round(H * k) + 'px';
+      frame.style.width = W + 'px';
+      frame.style.height = H + 'px';
+      frame.style.transform = 'scale(' + k.toFixed(5) + ')';
+    };
+    fit();
+    window.addEventListener('resize', fit);
+
+    stage.appendChild(frame);
+    var cap = el('div', 'lightbox__cap', pad(index) + ' / ' + pad(total));
+    var close = el('button', 'lightbox__close', '\u00d7');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+
+    box.appendChild(stage);
+    box.appendChild(cap);
+    box.appendChild(close);
+    box.addEventListener('click', closePage);
+    document.body.appendChild(box);
+    document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(function () { box.classList.add('is-open'); });
+    lightbox = box;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePage();
+  });
 
   /* ================================================================
      ABOUT (about.html)

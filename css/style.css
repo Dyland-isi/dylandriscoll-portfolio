@@ -1102,3 +1102,84 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 768px) {
   .slide__sheet, .slide__frame { border-radius: 8px; }
 }
+
+/* ===== FULL-SCREEN PAGE =====
+   The point of this view is that the page is not reshaped: max-width and
+   max-height both bound it and the ratio does the rest, so a tall sheet
+   is limited by the height and a wide one by the width. No object-fit,
+   no cropping, no stretching. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 4vh, 56px);
+  background: rgba(6, 6, 7, 0.94);
+  opacity: 0;
+  transition: opacity 0.24s var(--ease);
+  cursor: zoom-out;
+}
+
+.lightbox.is-open { opacity: 1; }
+
+.lightbox__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 6px;
+  transform: scale(0.985);
+  transition: transform 0.24s var(--ease);
+}
+
+.lightbox.is-open .lightbox__img { transform: none; }
+
+.lightbox__cap {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(10px, 2vh, 22px);
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: clamp(10px, 2vh, 22px);
+  right: clamp(12px, 2vw, 26px);
+  border: 0;
+  background: none;
+  color: var(--fg-dim);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+
+.lightbox__close:hover { color: var(--fg); }
+
+/* a page you can open says so */
+.slide__sheet.is-openable { cursor: zoom-in; }
+
+/* a live page keeps its window shape full screen: the stage holds the
+   ratio and the frame is scaled into it, the same trick the sheets use */
+.lightbox__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.lightbox__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  background: transparent;
+}
