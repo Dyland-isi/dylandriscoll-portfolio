@@ -103,16 +103,17 @@ const PROJECTS = [
   },
   /* ---------------- photography ---------------- */
   {
-    id: 'security',
-    title: 'Security',
-    subtitle: 'Photograph',
+    id: 'photography',
+    title: 'Selected digital photography',
+    subtitle: 'Contact sheet',
     discipline: 'photography',
     year: '2026',
     role: 'Photography',
-    cover: 'assets/photography/security.jpg',
+    cover: 'assets/photography/01.jpg',
     images: [
-      'assets/photography/security.jpg',
+      'assets/photography/01.jpg',
     ],
+    link: { href: 'assets/photography/deck.pdf', label: 'Full sheet (PDF)' },
   },
 
   /* ---------------- software & web, continued ---------------- */
