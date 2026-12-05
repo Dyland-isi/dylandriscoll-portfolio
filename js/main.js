@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '66';
+const ASSET_VERSION = '67';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -843,7 +843,12 @@ function asset(url) {
           var sfit = function () {
             var w = sheet.clientWidth;
             if (!w) return;
-            var W = mobileQuery.matches ? w : 1440;
+            // Always the desktop render, even on a phone. Giving the frame
+            // the device width made each app lay out its mobile UI inside a
+            // sheet a few hundred pixels tall, which crops and collides —
+            // a whole window shrunk reads as the thing it is, and tapping
+            // it opens the mobile layout at a size you can actually use.
+            var W = 1440;
             sheet.style.setProperty('--slide-k', (w / W).toFixed(5));
             sheet.style.setProperty('--slide-w', W + 'px');
             sheet.style.setProperty('--slide-h',
