@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '65';
+const ASSET_VERSION = '66';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -967,10 +967,14 @@ function asset(url) {
     frame.setAttribute('allow', 'autoplay');
     frame.addEventListener('load', function () { pinToTop(frame, pin); });
 
-    var W = 1440, H = 900;
+    // On a phone a 1440px render scaled into 375px is unreadable, so the
+    // page is given the device's own width and renders its mobile layout.
+    var phone = mobileQuery.matches;
+    var W = phone ? Math.round(window.innerWidth) : 1440;
+    var H = phone ? Math.round(window.innerHeight * 0.82) : 900;
     var fit = function () {
-      var availW = window.innerWidth * 0.92;
-      var availH = window.innerHeight * 0.86;
+      var availW = window.innerWidth * (phone ? 1 : 0.92);
+      var availH = window.innerHeight * (phone ? 0.84 : 0.86);
       var k = Math.min(availW / W, availH / H);
       stage.style.width = Math.round(W * k) + 'px';
       stage.style.height = Math.round(H * k) + 'px';
