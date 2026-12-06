@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '69';
+const ASSET_VERSION = '72';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -49,8 +49,11 @@ function asset(url) {
   // as a row, not a single item with two hints either side.
   var FADE_ANGLE = 1.35; // rad at which an item has dimmed by DIM
   var EDGE_ANGLE = 2.0;  // rad at which it has faded out completely
-  var DIM = 0.16;      // how far an item at FADE_ANGLE fades — the reference
-                       // keeps its off-centre images bright, so this is slight
+  // No dimming with distance: every item on screen is at full strength,
+  // and depth is carried by scale and perspective alone. The ramp to
+  // invisible past FADE_ANGLE stays, but that only begins beyond the
+  // edge of the screen, so nothing visible is ever transparent.
+  var DIM = 0;
   var SHRINK = 0.22;   // extra scale falloff on top of the perspective
   var ARC_Y = 260;     // radius of the gentle vertical arc, in px
   var PERSPECTIVE = 1500; // viewing distance used for the foreshortening
@@ -385,7 +388,15 @@ function asset(url) {
         var dx = cxp - it.width / 2;
         var dy = cyp - (vh / 2 + it.height / 2);
 
-        it.node.style.opacity = ((1 - DIM * eased) * edge).toFixed(3);
+        // Nothing you can see is transparent. The ramp exists so an item
+        // does not pop out of existence at the cull, but it is keyed to
+        // the angle, and the arc wraps — an item can be far round it and
+        // still project inside the screen. So the ramp only applies once
+        // the item is actually off the edge.
+        var leftEdge = dx;
+        var rightEdge = dx + it.width * scale;
+        var onScreen = rightEdge > 0 && leftEdge < vw;
+        it.node.style.opacity = onScreen ? '1' : ((1 - DIM * eased) * edge).toFixed(3);
         it.node.style.transform =
           'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)' +
           ' scale(' + scale.toFixed(5) + ')';
