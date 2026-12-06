@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '67';
+const ASSET_VERSION = '69';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -44,8 +44,11 @@ function asset(url) {
   var RADIUS_MAX = 1000; // keep the far side of the orbit in front of the camera
   // Fade and cull are measured in radians of travel, not pixels, so changing
   // RADIUS_K cannot leave items snapping out while still near the centre.
-  var FADE_ANGLE = 1.0;  // rad at which an item has dimmed by DIM
-  var EDGE_ANGLE = 1.5;  // rad at which it has faded out completely
+  // Widened so a fourth item is still bright at the edge of the screen
+  // rather than most of the way to invisible: the row is meant to read
+  // as a row, not a single item with two hints either side.
+  var FADE_ANGLE = 1.35; // rad at which an item has dimmed by DIM
+  var EDGE_ANGLE = 2.0;  // rad at which it has faded out completely
   var DIM = 0.16;      // how far an item at FADE_ANGLE fades — the reference
                        // keeps its off-centre images bright, so this is slight
   var SHRINK = 0.22;   // extra scale falloff on top of the perspective

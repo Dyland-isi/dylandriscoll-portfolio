@@ -267,7 +267,10 @@ a { color: inherit; text-decoration: none; }
    natural width differences instead.
    Capped: the caption hangs below the centred item and stops clearing the
    counter at the bottom of the screen above about 52vh. */
-.item { --item-h: 50vh; }
+/* Smaller than it was, so four fit across instead of three. The cap is
+   still what the caption needs: it hangs below the centred item and has
+   to clear the counter. */
+.item { --item-h: 47vh; }
 
 /* ---- 3D carousel layout (default: pointer, wide, motion allowed) ----
    Items sit on a cylinder around a vertical axis behind the screen. JS places
