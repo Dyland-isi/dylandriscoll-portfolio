@@ -1,7 +1,7 @@
 /* Bump ASSET_VERSION whenever an image is replaced in place (same filename,
    new picture). Without it, browsers keep showing the old file from cache.
    The same value is on the css/js tags in each HTML page — keep them in step. */
-const ASSET_VERSION = '72';
+const ASSET_VERSION = '74';
 
 function asset(url) {
   if (!url || /^(https?:|data:|\/\/)/.test(url)) return url;
@@ -49,6 +49,9 @@ function asset(url) {
   // as a row, not a single item with two hints either side.
   var FADE_ANGLE = 1.35; // rad at which an item has dimmed by DIM
   var EDGE_ANGLE = 2.0;  // rad at which it has faded out completely
+  var CULL_ANGLE = 1.4;  // rad past which an item is not drawn at all — just
+                         // short of 90°, where the arc starts swinging an
+                         // item's projection back toward the middle
   // No dimming with distance: every item on screen is at full strength,
   // and depth is carried by scale and perspective alone. The ramp to
   // invisible past FADE_ANGLE stays, but that only begins beyond the
@@ -294,7 +297,12 @@ function asset(url) {
       var best = 0;
       var bestD = Infinity;
       var spatial = is3D();
-      var cull = EDGE_ANGLE * radius; // arc length matching the fade-out angle
+      // Only the local neighbours are drawn. Past about a radian the arc has
+      // swung an item far enough round that its projection comes back toward
+      // the middle of the screen — it lands between the near items and out of
+      // sequence, which is what read as shuffled once the fade stopped
+      // hiding them.
+      var cull = CULL_ANGLE * radius;
 
       // In the stacked (mobile) and reduced-motion layouts CSS owns the layout
       // entirely; "the middle" is then read off the native scroll position.
@@ -400,6 +408,9 @@ function asset(url) {
         it.node.style.transform =
           'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)' +
           ' scale(' + scale.toFixed(5) + ')';
+        // the 2D projection carries no depth of its own, so paint order has
+        // to say which item is in front: the nearest to centre wins
+        it.node.style.zIndex = String(1000 - Math.round(d));
 
         if (!it.revealed && d < cull) reveal(i);
       }
